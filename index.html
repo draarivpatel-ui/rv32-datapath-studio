@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>RV32 Datapath Studio</title>
+<meta name="description" content="Interactive RV32I assembler, five stage pipeline simulator and datapath inspector.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark">RV32</span>
+    <div>
+      <h1>Datapath Studio</h1>
+      <p>RV32I assembler, five stage pipeline, cycle accurate inspection</p>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button id="themeBtn" class="btn ghost" type="button" aria-label="Toggle color theme">Light theme</button>
+    <button id="helpBtn" class="btn ghost" type="button">Help</button>
+  </div>
+</header>
+
+<main class="layout">
+  <section class="panel editor-panel" aria-labelledby="editorHeading">
+    <div class="panel-head">
+      <h2 id="editorHeading">Assembly source</h2>
+      <span id="asmStatus" class="badge">Ready</span>
+    </div>
+    <div class="preset-row" id="presetRow" role="group" aria-label="Preset programs"></div>
+    <label class="sr-only" for="asmSource">Assembly source editor</label>
+    <textarea id="asmSource" spellcheck="false" autocomplete="off" rows="16"></textarea>
+    <div class="editor-actions">
+      <button id="assembleBtn" class="btn primary" type="button">Assemble</button>
+      <button id="resetBtn" class="btn" type="button" title="Reset the machine">Reset</button>
+      <button id="runBtn" class="btn" type="button" title="Run to ebreak">Run all</button>
+    </div>
+    <div class="options-row">
+      <label class="check"><input id="forwardingChk" type="checkbox" checked> Forwarding</label>
+      <label class="select-label" for="predictSel">Branch prediction
+        <select id="predictSel">
+          <option value="not-taken">not taken</option>
+          <option value="taken">taken</option>
+        </select>
+      </label>
+      <label class="select-label" for="speedSel">Speed
+        <select id="speedSel">
+          <option value="8">1 cycle / 8 ticks</option>
+          <option value="4">1 cycle / 4 ticks</option>
+          <option value="1" selected>1 cycle / tick</option>
+        </select>
+      </label>
+      <label class="check" title="Single key shortcuts S, P, R and A (WCAG 2.1.4)"><input id="keysChk" type="checkbox" checked> Shortcuts</label>
+    </div>
+    <div id="asmErrors" class="error-box" role="alert" hidden></div>
+  </section>
+
+  <section class="panel pipeline-panel" aria-labelledby="pipelineHeading">
+    <div class="panel-head">
+      <h2 id="pipelineHeading">Pipeline</h2>
+      <div class="pipeline-controls">
+        <button id="stepBtn" class="btn primary" type="button" title="Advance one cycle">Step cycle</button>
+        <button id="playBtn" class="btn" type="button">Play</button>
+        <button id="pauseBtn" class="btn" type="button" disabled>Pause</button>
+      </div>
+    </div>
+    <div class="stat-grid" id="statGrid">
+      <div class="stat"><span class="k">Cycle</span><span class="v" id="statCycle">0</span></div>
+      <div class="stat"><span class="k">Retired</span><span class="v" id="statRetired">0</span></div>
+      <div class="stat"><span class="k">CPI</span><span class="v" id="statCpi">0.00</span></div>
+      <div class="stat"><span class="k">Stalls</span><span class="v" id="statStalls">0</span></div>
+      <div class="stat"><span class="k">Flushes</span><span class="v" id="statFlushes">0</span></div>
+      <div class="stat"><span class="k">PC</span><span class="v" id="statPc">0x00000000</span></div>
+    </div>
+    <div class="stage-diagram" id="stageDiagram" aria-label="Five stage datapath diagram"></div>
+    <div class="stage-lanes" id="stageLanes"></div>
+    <div class="timeline-wrap">
+      <div class="subhead"><h3>Cycle timeline</h3><span id="timelineHint" class="hint">most recent 14 cycles</span></div>
+      <div class="timeline-scroll"><table id="timelineTable">
+        <thead><tr><th>Cycle</th><th>IF</th><th>ID</th><th>EX</th><th>MEM</th><th>WB</th><th>Event</th></tr></thead>
+        <tbody id="timelineBody"></tbody>
+      </table></div>
+    </div>
+    <div class="verification" id="verificationBadge">Waiting for assembly</div>
+  </section>
+
+  <section class="panel code-panel" aria-labelledby="codeHeading">
+    <div class="panel-head"><h2 id="codeHeading">Machine code</h2><span class="badge" id="wordCount">0 words</span></div>
+    <div class="tabs" role="tablist" aria-label="Machine code views">
+      <button id="tabDecode" class="tab active" type="button" role="tab" aria-selected="true" aria-controls="decodeView">Decode</button>
+      <button id="tabFields" class="tab" type="button" role="tab" aria-selected="false" aria-controls="fieldsView">Bit fields</button>
+    </div>
+    <div id="decodeView" class="tab-view">
+      <div class="table-scroll"><table id="programTable">
+        <thead><tr><th>Addr</th><th>Word</th><th>Disassembly</th><th>Source</th></tr></thead>
+        <tbody id="programBody"></tbody>
+      </table></div>
+    </div>
+    <div id="fieldsView" class="tab-view" hidden>
+      <div id="wordBits" class="word-bits"></div>
+      <div id="controlSignals" class="control-grid"></div>
+    </div>
+  </section>
+
+  <section class="panel regs-panel" aria-labelledby="regsHeading">
+    <div class="panel-head">
+      <h2 id="regsHeading">Register file</h2>
+      <label class="check"><input id="abiChk" type="checkbox" checked> ABI names</label>
+    </div>
+    <div class="reg-grid" id="regGrid"></div>
+    <div class="subhead"><h3>Data segment</h3><span class="hint">little endian words</span></div>
+    <div class="mem-grid" id="memGrid"></div>
+  </section>
+
+  <section class="panel reference-panel" aria-labelledby="refHeading">
+    <div class="panel-head"><h2 id="refHeading">Functional reference</h2><span id="refBadge" class="badge">0 instructions</span></div>
+    <p class="muted">An independent single cycle interpreter executes the same program. Its register and memory state must match the pipeline at every checkpoint.</p>
+    <div class="reference-actions">
+      <button id="refStepBtn" class="btn" type="button">Step instruction</button>
+      <button id="refRunBtn" class="btn" type="button">Run to halt</button>
+      <button id="compareBtn" class="btn" type="button">Compare states</button>
+    </div>
+    <div id="compareResult" class="compare-result" role="status">Not compared yet.</div>
+    <div class="subhead"><h3>Execution trace</h3></div>
+    <div class="trace-scroll"><table id="traceTable">
+      <thead><tr><th>#</th><th>PC</th><th>Instruction</th><th>Result</th></tr></thead>
+      <tbody id="traceBody"></tbody>
+    </table></div>
+  </section>
+
+  <section class="panel export-panel" aria-labelledby="exportHeading">
+    <div class="panel-head"><h2 id="exportHeading">Exports</h2></div>
+    <p class="muted">Download the assembled image, the functional trace, the cycle timeline and a verification report.</p>
+    <div class="export-actions">
+      <button id="exportJsonBtn" class="btn" type="button">Program JSON</button>
+      <button id="exportTraceBtn" class="btn" type="button">Trace CSV</button>
+      <button id="exportTimelineBtn" class="btn" type="button">Timeline CSV</button>
+      <button id="exportReportBtn" class="btn" type="button">Verification report</button>
+    </div>
+    <div class="subhead"><h3>Datapath components</h3></div>
+    <div id="datapathList" class="datapath-list"></div>
+  </section>
+</main>
+
+<div id="helpDialog" class="dialog-backdrop" hidden>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <div class="panel-head"><h2 id="helpTitle">Studio guide</h2><button id="helpCloseBtn" class="btn ghost" type="button">Close</button></div>
+    <div class="help-content">
+      <p>Write RV32I assembly in the editor, or load a preset, then press Assemble. Every instruction is encoded by the two pass assembler, decoded into bit fields and loaded into both machines.</p>
+      <p><strong>Step cycle</strong> advances IF, ID, EX, MEM and WB by one clock. <strong>Play</strong> runs continuously until ebreak. Forwarding and static branch prediction can be toggled: the pipeline reports the resulting stalls, flushes and CPI.</p>
+      <p><strong>Compare states</strong> runs both machines to ebreak and compares all 32 registers and the data segment. The Decode tab shows the machine code. Click a word to inspect its bit fields and control signals.</p>
+      <p>Keyboard: <kbd>S</kbd> step, <kbd>P</kbd> play or pause, <kbd>R</kbd> reset, <kbd>A</kbd> assemble. Single key shortcuts can be turned off with the Shortcuts checkbox next to the speed control.</p>
+    </div>
+  </div>
+</div>
+
+<script src="src/rv32.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
