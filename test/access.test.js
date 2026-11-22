@@ -80,6 +80,13 @@ test('Escape still closes the help dialog when shortcuts are off', () => {
   assert.equal(h.get('helpDialog').hidden, true);
 });
 
+test('the hidden attribute beats display flex on the help dialog backdrop', () => {
+  const css = fs.readFileSync(path.join(repo, 'style.css'), 'utf8');
+  assert.match(css, /\.dialog-backdrop\[hidden\]\s*\{[^}]*display:\s*none/);
+  const h = app();
+  assert.equal(h.get('helpDialog').hidden, true, 'dialog must start hidden');
+});
+
 /* ------------------------------------------------------------------ *
  * 3. WCAG 2.4.7 and tab semantics
  * ------------------------------------------------------------------ */

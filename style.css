@@ -260,6 +260,7 @@ tr.current { background: color-mix(in srgb, var(--accent) 9%, transparent); }
   position: fixed; inset: 0; background: rgba(0, 0, 0, .62);
   display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 20;
 }
+.dialog-backdrop[hidden] { display: none; }
 .dialog {
   background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
   padding: 18px; max-width: 540px; width: 100%; box-shadow: var(--shadow);
