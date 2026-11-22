@@ -35,9 +35,9 @@ test('every literal DOM binding in app.js resolves to a shipped element', () => 
   ids.forEach(id => assert.ok(h.get(id), 'missing #' + id));
 });
 
-test('the page builds all seven presets, 32 registers and five stage boxes', () => {
+test('the page builds all eight presets, 32 registers and five stage boxes', () => {
   const h = app();
-  assert.equal(h.document.querySelectorAll('.preset-btn').length, 7);
+  assert.equal(h.document.querySelectorAll('.preset-btn').length, 8);
   assert.equal(h.get('regGrid').children.length, 32);
   assert.equal(h.get('stageDiagram').children.length, 5);
   assert.equal(h.get('stageLanes').children.length, 5);
@@ -355,7 +355,7 @@ test('Escape closes the help dialog', () => {
   assert.equal(h.get('helpDialog').hidden, true);
 });
 
-test('all seven presets assemble and verify without errors', () => {
+test('all eight presets assemble and verify without errors', () => {
   const h = app();
   const buttons = h.document.querySelectorAll('.preset-btn');
   for (const b of buttons) {

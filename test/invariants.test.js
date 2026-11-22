@@ -201,7 +201,7 @@ test('pipelineToCSV writes one row per cycle and all five stage columns', () => 
 });
 
 test('all source files are free of em dashes, en dashes and external dependencies', () => {
-  const files = ['src/rv32.js', 'index.html', 'style.css', 'app.js',
+  const files = ['src/rv32.js', 'src/microarch.js', 'index.html', 'style.css', 'app.js',
     'README.md', 'DEVPOST_UPGRADE.md', 'package.json'];
   files.forEach(f => {
     const text = fs.readFileSync(path.join(repo, f), 'utf8');
@@ -216,7 +216,7 @@ test('all source files are free of em dashes, en dashes and external dependencie
 test('index.html loads only local scripts and links the local stylesheet', () => {
   const html = fs.readFileSync(path.join(repo, 'index.html'), 'utf8');
   const srcs = [...html.matchAll(/<script[^>]+src="([^"]+)"/g)].map(m => m[1]);
-  assert.deepEqual(srcs, ['src/rv32.js', 'app.js']);
+  assert.deepEqual(srcs, ['src/rv32.js', 'src/microarch.js', 'app.js']);
   assert.match(html, /<link[^>]+href="style\.css"/);
   assert.ok(!/https?:\/\//.test(html), 'no external URLs');
 });

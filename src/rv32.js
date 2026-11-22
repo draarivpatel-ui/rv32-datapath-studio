@@ -964,6 +964,7 @@
       pc: u32(program.entry || 0),
       cycle: 0, retired: 0, halted: false,
       history: [], events: [],
+      dataCache: opts.dataCache || null,
       maxSteps: maxSteps
     };
     cpu.step = function () { return stepFunctional(cpu); };
@@ -1016,6 +1017,9 @@
           var addr = u32(a + d.imm);
           rdVal = cpu.mem.read(addr, d.memWidth, d.loadUnsigned);
           memAccess = { kind: 'load', addr: addr, width: d.memWidth, value: rdVal };
+          if (cpu.dataCache) {
+            memAccess.cache = cpu.dataCache.access(addr, 'load', d.memWidth);
+          }
           break;
         }
         case 'store': {
@@ -1025,6 +1029,9 @@
             value: i32(cpu.regs[d.rs2]),
             ok: cpu.mem.write(saddr, cpu.regs[d.rs2], d.memWidth)
           };
+          if (cpu.dataCache) {
+            memAccess.cache = cpu.dataCache.access(saddr, 'store', d.memWidth);
+          }
           break;
         }
         case 'branch':
@@ -1089,6 +1096,12 @@
     var opts = options || {};
     var forwarding = opts.forwarding !== false;
     var predictTaken = opts.branchPrediction === 'taken';
+    /* A dynamic branch predictor object (predict at fetch, update at EX
+       resolve) replaces the static mode when supplied. An L1 data cache
+       can observe every load and store address without changing
+       architectural state. */
+    var predictor = opts.branchPredictor || null;
+    var dataCache = opts.dataCache || null;
     var maxCycles = Number(opts.maxCycles) > 0 ? Math.floor(opts.maxCycles) : 100000;
     var mem = createMemory(program);
     var regs = new Int32Array(32);
@@ -1097,6 +1110,9 @@
       pc: u32(program.entry || 0), cycle: 0, retired: 0,
       halted: false, done: false, forwarding: forwarding,
       branchPrediction: predictTaken ? 'taken' : 'not-taken',
+      predictorId: predictor ? predictor.id : null,
+      predictor: predictor, dataCache: dataCache,
+      branchResolutions: 0, mispredicts: 0, redirects: 0,
       stages: { IF: null, ID: null, EX: null, MEM: null, WB: null },
       stalls: 0, flushes: 0, bubbles: 0,
       timeline: [], events: [], maxCycles: maxCycles,
@@ -1211,12 +1227,18 @@
         kind: 'load', addr: u32(mem.aluResult), width: d.memWidth,
         value: mem.result
       };
+      if (p.dataCache) {
+        mem.memAccess.cache = p.dataCache.access(u32(mem.aluResult), 'load', d.memWidth);
+      }
     } else if (d.isStore) {
       mem.memAccess = {
         kind: 'store', addr: u32(mem.aluResult), width: d.memWidth,
         value: i32(mem.storeVal),
         ok: p.mem.write(mem.aluResult, mem.storeVal, d.memWidth)
       };
+      if (p.dataCache) {
+        mem.memAccess.cache = p.dataCache.access(u32(mem.aluResult), 'store', d.memWidth);
+      }
     }
   }
 
@@ -1243,7 +1265,16 @@
     var redirect = null;
     if (ex && (ex.d.isBranch || ex.d.isJump)) {
       var expectedTaken = !!ex.predicted;
-      if (ex.taken !== expectedTaken) {
+      var miss = ex.taken !== expectedTaken;
+      if (ex.d.isBranch) {
+        p.branchResolutions += 1;
+        if (p.predictor) {
+          p.predictor.update(ex.pc, ex.taken, ex.predCtx, expectedTaken);
+        }
+        if (miss) p.mispredicts += 1;
+      }
+      if (miss) {
+        p.redirects += 1;
         ex.redirect = true;
         redirect = ex.taken ? u32(ex.target) : u32(ex.pc + 4);
         if (id) { p.flushes += 1; row.flushes += 1; }
@@ -1285,12 +1316,19 @@
       var fetched = fetchStage(p.pc, p.program);
       if (fetched) {
         fetched.fetchedCycle = p.cycle;
-        fetched.predicted = p.branchPrediction === 'taken' &&
-          (fetched.d.isBranch || fetched.d.kind === 'jal');
+        if (p.predictor) {
+          var dyn = fetched.d.isBranch || fetched.d.isJump;
+          fetched.predicted = dyn
+            ? !!p.predictor.predict(fetched.pc, fetched.d) : false;
+          fetched.predCtx = dyn ? p.predictor._lastCtx : undefined;
+        } else {
+          fetched.predicted = p.branchPrediction === 'taken' &&
+            (fetched.d.isBranch || fetched.d.kind === 'jal');
+        }
         st.IF = fetched;
         row.IF = fetched;
-        /* Static taken prediction redirects fetch as soon as a branch or
-           JAL is decoded in IF. JALR is always resolved in EX because its
+        /* A predicted taken control transfer redirects fetch as soon as
+           it is decoded in IF. JALR is always resolved in EX because its
            target depends on a register value. */
         p.pc = fetched.predicted
           ? u32(fetched.pc + fetched.d.imm) : u32(p.pc + 4);
@@ -1314,6 +1352,9 @@
       halted: p.halted, done: p.done, stalls: p.stalls,
       flushes: p.flushes, bubbles: p.bubbles,
       forwarding: p.forwarding, branchPrediction: p.branchPrediction,
+      predictor: p.predictorId,
+      branches: p.branchResolutions, mispredicts: p.mispredicts,
+      redirects: p.redirects,
       regs: Array.from(p.regs),
       stages: {
         IF: stageLabel(p.stages.IF), ID: stageLabel(p.stages.ID),
@@ -1548,6 +1589,26 @@
         '  lw   t4, 3(t0)',
         '  sh   t1, 5(t0)',
         '  sw   t4, 8(t0)',
+        '  ebreak'
+      ].join('\n')
+    },
+    {
+      id: 'predictor', name: 'Predictor playground',
+      description: 'Anti-correlated alternating branches plus a loop, built for the predictor tournament.',
+      source: [
+        '  li   t0, 8',
+        '  li   t1, 0',
+        '  li   a0, 0',
+        'outer:',
+        '  xori t1, t1, 1',
+        '  beqz t1, odd',
+        '  addi a0, a0, 1',
+        'odd:',
+        '  bnez t1, even',
+        '  addi a0, a0, 1',
+        'even:',
+        '  addi t0, t0, -1',
+        '  bnez t0, outer',
         '  ebreak'
       ].join('\n')
     }

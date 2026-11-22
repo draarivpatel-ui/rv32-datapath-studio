@@ -1,7 +1,9 @@
-/* RV32 Datapath Studio browser controller. Depends on window.RV32 only. */
+/* RV32 Datapath Studio browser controller. Depends on window.RV32 and
+   window.RV32Micro only. */
 (function () {
   'use strict';
   var RV = globalThis.RV32;
+  var MC = globalThis.RV32Micro;
   var $ = function (id) { return document.getElementById(id); };
   var el = function (tag, cls, text) {
     var n = document.createElement(tag);
@@ -15,7 +17,9 @@
     program: null, pipe: null, cpu: null,
     presetId: null, selectedWord: -1, playing: false,
     tick: 0, speed: 1, theme: 'dark', shortcuts: true,
-    lastReport: null, verifyResult: null
+    lastReport: null, verifyResult: null,
+    cache: null, tournament: null, cacheCompare: null,
+    selftestResult: null
   };
 
   /* ---------------------------------------------------------------- *
@@ -59,10 +63,12 @@
       var program = RV.assemble(src);
       state.program = program;
       state.selectedWord = program.text.length ? 0 : -1;
+      state.cache = freshCache();
       state.pipe = RV.createPipeline(program, pipelineOptions());
       state.cpu = RV.createCPU(program);
       state.lastReport = null;
       state.verifyResult = verifyProgram(program);
+      refreshWorkbenches();
       $('asmErrors').hidden = true;
       $('asmErrors').textContent = '';
       setBadge($('asmStatus'), 'Assembled', false);
@@ -82,10 +88,30 @@
   }
 
   function pipelineOptions() {
+    var o = { forwarding: $('forwardingChk').checked };
+    var mode = $('predictSel').value;
+    if (mode === 'bimodal' || mode === 'gshare') {
+      o.branchPredictor = MC.makePredictor(mode);
+    } else {
+      o.branchPrediction = mode;
+    }
+    if (state.cache) o.dataCache = state.cache;
+    return o;
+  }
+
+  function cacheConfig() {
+    var ways = $('cacheWaySel').value;
+    if (ways === 'off' || ways === '0') return null;
     return {
-      forwarding: $('forwardingChk').checked,
-      branchPrediction: $('predictSel').value
+      ways: Number(ways) || 1,
+      sizeBytes: Number($('cacheSizeSel').value) || 256,
+      lineBytes: Number($('cacheLineSel').value) || 16
     };
+  }
+
+  function freshCache() {
+    var cfg = cacheConfig();
+    return (cfg && MC) ? MC.createDataCache(cfg) : null;
   }
 
   function setBadge(node, text, bad) {
@@ -96,11 +122,13 @@
   function reset() {
     if (!state.program) return;
     stopPlay();
+    state.cache = freshCache();
     state.pipe = RV.createPipeline(state.program, pipelineOptions());
     state.cpu = RV.createCPU(state.program);
     state.lastReport = null;
     $('compareResult').textContent = 'Not compared yet.';
     $('compareResult').className = 'compare-result';
+    refreshWorkbenches();
     renderAll();
   }
 
@@ -196,6 +224,8 @@
     renderMemory();
     renderTrace();
     renderVerification();
+    renderPredictor();
+    renderCache();
   }
 
   function renderStats() {
@@ -329,6 +359,286 @@
       ? 'Differential check: ' + check.count + ' configurations, registers and memory agree'
       : 'Differential check failed: ' + check.detail;
     node.className = 'verification ' + (check.ok ? 'ok' : 'bad');
+  }
+
+  /* ---------------------------------------------------------------- *
+   * Predictor tournament and L1 cache workbenches
+   * ---------------------------------------------------------------- */
+  function refreshWorkbenches() {
+    if (!MC || !state.program) {
+      state.tournament = null;
+      state.cacheCompare = null;
+      return;
+    }
+    try {
+      state.tournament = MC.branchTournament(state.program, {
+        forwarding: $('forwardingChk').checked, maxCycles: 20000
+      });
+    } catch (e) {
+      state.tournament = null;
+    }
+    try {
+      var cfg = cacheConfig() || { ways: 1, sizeBytes: 256, lineBytes: 16 };
+      state.cacheCompare = MC.compareCaches([
+        { ways: 1, sizeBytes: cfg.sizeBytes, lineBytes: cfg.lineBytes },
+        { ways: 2, sizeBytes: cfg.sizeBytes, lineBytes: cfg.lineBytes }
+      ], MC.memTrace(state.program, 2048));
+    } catch (e2) {
+      state.cacheCompare = null;
+    }
+  }
+
+  function siteAsmMap() {
+    var map = Object.create(null);
+    if (!state.program) return map;
+    RV.disassembleProgram(state.program).forEach(function (l) {
+      map[l.addr >>> 0] = l.asm;
+    });
+    return map;
+  }
+
+  function renderPredictor() {
+    var body = $('predBody'), siteBody = $('siteBody'), stateBox = $('predState');
+    body.replaceChildren();
+    siteBody.replaceChildren();
+    stateBox.replaceChildren();
+    var t = state.tournament;
+    if (!t) {
+      $('predBadge').textContent = 'no run';
+      $('predSiteWho').textContent = '';
+      $('predStateHint').textContent = '';
+      var tr = el('tr');
+      var td = el('td', 'muted', 'Assemble a program to score the predictors.');
+      td.setAttribute('colspan', '9');
+      tr.appendChild(td);
+      body.appendChild(tr);
+      return;
+    }
+    var best = t.best;
+    $('predBadge').textContent = best.id + ' wins: ' +
+      (best.accuracy * 100).toFixed(1) + '% accuracy';
+    t.results.forEach(function (r) {
+      var tr = el('tr', r === best ? 'best-row' : '');
+      tr.appendChild(el('td', 'hi', r.name + (r === best ? ' *' : '')));
+      tr.appendChild(el('td', '', r.branches));
+      tr.appendChild(el('td', r.mispredicts ? 'flush' : '', r.mispredicts));
+      tr.appendChild(el('td', '', (r.accuracy * 100).toFixed(1) + '%'));
+      tr.appendChild(el('td', '', r.redirects));
+      tr.appendChild(el('td', '', r.flushes + ' cyc'));
+      tr.appendChild(el('td', '', r.cycles));
+      tr.appendChild(el('td', '', r.cpi.toFixed(3)));
+      tr.appendChild(el('td', '', r.speedup.toFixed(3) + 'x'));
+      body.appendChild(tr);
+    });
+    var selId = $('predictSel').value;
+    var chosen = t.results.filter(function (r) { return r.id === selId; })[0] || best;
+    $('predSiteWho').textContent = '(' + chosen.id + ')';
+    var asm = siteAsmMap();
+    var sites = chosen.sites.slice().sort(function (a, b) {
+      return b.resolves - a.resolves || a.pc - b.pc;
+    }).slice(0, 8);
+    if (!sites.length) {
+      var srow = el('tr');
+      var std = el('td', 'muted', 'No conditional branches in this program.');
+      std.setAttribute('colspan', '5');
+      srow.appendChild(std);
+      siteBody.appendChild(srow);
+    }
+    sites.forEach(function (s) {
+      var tr = el('tr');
+      tr.appendChild(el('td', '', hx(s.pc)));
+      tr.appendChild(el('td', 'hi', asm[s.pc] || 'branch'));
+      tr.appendChild(el('td', '', s.resolves));
+      tr.appendChild(el('td', s.mispredicts ? 'flush' : '', s.mispredicts));
+      tr.appendChild(el('td', '',
+        (s.resolves ? ((s.resolves - s.mispredicts) / s.resolves * 100).toFixed(1) : '0.0') + '%'));
+      siteBody.appendChild(tr);
+    });
+    var ps = chosen.predictor.state ? chosen.predictor.state() : null;
+    if (!ps) {
+      $('predStateHint').textContent = '';
+      stateBox.appendChild(el('p', 'muted',
+        'Static predictor: no learned state. Pick bimodal or gshare to inspect tables.'));
+      return;
+    }
+    $('predStateHint').textContent = ps.kind === 'gshare'
+      ? 'GHR ' + ps.ghrBits + ', ' + ps.entries + ' entries'
+      : ps.entries + ' entries';
+    if (ps.kind === 'gshare') {
+      var ghrRow = el('div', 'ghr-row');
+      ghrRow.appendChild(el('span', 'ghr-label', 'GHR'));
+      ghrRow.appendChild(el('span', 'ghr-bits', ps.ghrBits));
+      stateBox.appendChild(ghrRow);
+    }
+    var names = ['strong NT', 'weak NT', 'weak T', 'strong T'];
+    var total = ps.histogram.reduce(function (a, b) { return a + b; }, 0) || 1;
+    var hist = el('div', 'pht-bars');
+    ps.histogram.forEach(function (count, i) {
+      var row = el('div', 'pht-row');
+      row.appendChild(el('span', 'pht-name', names[i]));
+      var bar = el('div', 'pht-bar');
+      var fill = el('div', 'pht-fill s' + i);
+      fill.style.width = Math.round(count / total * 100) + '%';
+      bar.appendChild(fill);
+      row.appendChild(bar);
+      row.appendChild(el('span', 'pht-count', count));
+      hist.appendChild(row);
+    });
+    stateBox.appendChild(hist);
+  }
+
+  function renderCache() {
+    var c = state.cache;
+    var s = c ? c.stats() : null;
+    $('cacheBadge').textContent = c
+      ? (s.hitRate * 100).toFixed(1) + '% hit rate' : 'off';
+    $('cacheStatAccess').textContent = s ? s.accesses : 0;
+    $('cacheStatHit').textContent = s ? s.hits : 0;
+    $('cacheStatMiss').textContent = s ? s.misses : 0;
+    $('cacheStatRate').textContent = s ? (s.hitRate * 100).toFixed(1) + '%' : '0%';
+    $('cacheStatAmat').textContent = s ? s.amat.toFixed(2) : '0.00';
+    $('cacheStatStall').textContent = s ? s.extraCycles : 0;
+    $('cacheBreakdown').textContent = !c
+      ? 'Cache off: pick an organization to trace every load and store.'
+      : (s.accesses
+        ? 'compulsory ' + s.compulsory + ', conflict ' + s.conflict +
+          ', capacity ' + s.capacity + ', evictions ' + s.evictions +
+          ' (' + s.dirtyEvictions + ' dirty)'
+        : 'No memory accesses yet. Run the program to trace them.');
+    var tbody = $('cacheTraceBody');
+    tbody.replaceChildren();
+    var log = c ? c.log.slice(-10) : [];
+    $('cacheTraceHint').textContent = c && c.log.length
+      ? 'last ' + log.length + ' of ' + c.log.length + ' line accesses' : '';
+    log.forEach(function (r) {
+      var tr = el('tr');
+      tr.appendChild(el('td', '', r.seq));
+      tr.appendChild(el('td', '', hx(r.addr)));
+      tr.appendChild(el('td', '', r.kind));
+      tr.appendChild(el('td', '', r.set));
+      tr.appendChild(el('td', '', r.way));
+      var result = r.hit ? 'hit'
+        : 'miss ' + r.missType + (r.evicted !== null ? ', evict 0x' + r.evicted.toString(16) : '');
+      tr.appendChild(el('td', r.hit ? 'hi' : 'stall', result));
+      tbody.appendChild(tr);
+    });
+    var lbody = $('cacheLinesBody');
+    lbody.replaceChildren();
+    var snap = c ? c.snapshot() : [];
+    $('cacheLinesHint').textContent = c
+      ? snap.length + ' sets x ' + c.config.ways + ' way' : '';
+    snap.forEach(function (set) {
+      set.ways.forEach(function (way, wi) {
+        var tr = el('tr');
+        tr.appendChild(el('td', '', set.index));
+        tr.appendChild(el('td', '', wi));
+        tr.appendChild(el('td', way.valid ? 'hi' : 'muted', way.valid ? '1' : '0'));
+        tr.appendChild(el('td', way.dirty ? 'flush' : 'muted', way.dirty ? '1' : '0'));
+        tr.appendChild(el('td', way.valid ? 'hi' : 'muted',
+          way.valid ? '0x' + way.tag.toString(16) : '-'));
+        tr.appendChild(el('td', 'muted', way.base !== null ? hx(way.base) : '-'));
+        lbody.appendChild(tr);
+      });
+    });
+    var cbody = $('cacheCompareBody');
+    cbody.replaceChildren();
+    (state.cacheCompare || []).forEach(function (row) {
+      var tr = el('tr');
+      tr.appendChild(el('td', 'hi', row.config.label));
+      tr.appendChild(el('td', '', row.stats.accesses));
+      tr.appendChild(el('td', '', row.stats.hits));
+      tr.appendChild(el('td', '', row.stats.misses));
+      tr.appendChild(el('td', '', (row.stats.hitRate * 100).toFixed(1) + '%'));
+      tr.appendChild(el('td', '', row.stats.conflict));
+      tr.appendChild(el('td', '', row.stats.capacity));
+      tr.appendChild(el('td', '', row.stats.amat.toFixed(2)));
+      cbody.appendChild(tr);
+    });
+  }
+
+  /* ---------------------------------------------------------------- *
+   * Audit bundle, bookmark link and self tests
+   * ---------------------------------------------------------------- */
+  function exportAuditBundle() {
+    if (!MC || !state.program || !state.pipe) return;
+    state.pipe.run();
+    renderAll();
+    MC.auditBundle(state.pipe).forEach(function (f) {
+      download(f.name, f.text, f.mime);
+    });
+  }
+
+  function writeBookmark() {
+    if (!MC) return;
+    var enc = MC.encodeBookmark({
+      source: $('asmSource').value,
+      prediction: $('predictSel').value,
+      forwarding: $('forwardingChk').checked,
+      cache: cacheConfig(),
+      preset: state.presetId
+    });
+    try {
+      if (globalThis.history && globalThis.history.replaceState) {
+        globalThis.history.replaceState(null, '', '#' + enc);
+      } else if (globalThis.location) {
+        globalThis.location.hash = '#' + enc;
+      }
+    } catch (e) { /* fragment update is optional */ }
+    var base = '';
+    try {
+      base = String(globalThis.location && globalThis.location.href || '').split('#')[0];
+    } catch (e2) { base = ''; }
+    $('bookmarkOut').value = (base || 'index.html') + '#' + enc;
+  }
+
+  function setSelectValue(sel, v) {
+    var ok = false;
+    Array.prototype.forEach.call(sel.querySelectorAll('option'), function (o) {
+      if (o.value === v) ok = true;
+    });
+    if (ok) sel.value = v;
+  }
+
+  function restoreFromHash() {
+    if (!MC) return false;
+    var loc = null;
+    try { loc = globalThis.location; } catch (e) { return false; }
+    if (!loc || typeof loc.hash !== 'string' || loc.hash.length < 4) return false;
+    var st = MC.decodeBookmark(loc.hash);
+    if (!st || typeof st.source !== 'string' || !st.source.trim()) return false;
+    $('asmSource').value = st.source;
+    if (st.forwarding !== null) $('forwardingChk').checked = st.forwarding;
+    if (st.prediction) setSelectValue($('predictSel'), st.prediction);
+    if (st.cache) {
+      setSelectValue($('cacheWaySel'), String(st.cache.ways));
+      setSelectValue($('cacheSizeSel'), String(st.cache.sizeBytes));
+      setSelectValue($('cacheLineSel'), String(st.cache.lineBytes));
+    }
+    if (st.preset && RV.PRESETS.some(function (p) { return p.id === st.preset; })) {
+      state.presetId = st.preset;
+    }
+    assemble();
+    markActivePreset();
+    return true;
+  }
+
+  function runSelfTests() {
+    if (!MC) return;
+    var out = MC.selfTests();
+    state.selftestResult = out;
+    var node = $('selftestResult');
+    node.textContent = out.pass + '/' + out.total + ' checks passed' +
+      (out.fail ? ', ' + out.fail + ' failed' : '');
+    node.className = 'compare-result ' + (out.fail ? 'bad' : 'ok');
+    var list = $('selftestList');
+    list.replaceChildren();
+    out.results.forEach(function (r) {
+      var row = el('div', 'st-row ' + (r.ok ? 'ok' : 'bad'));
+      row.appendChild(el('span', 'st-mark', r.ok ? 'PASS' : 'FAIL'));
+      row.appendChild(el('span', 'st-name', r.name));
+      if (r.detail) row.appendChild(el('span', 'st-detail', r.detail));
+      list.appendChild(row);
+    });
   }
 
   /* ---------------------------------------------------------------- *
@@ -555,6 +865,12 @@
       if (!state.program) return;
       download('rv32-verification.txt', buildReport(), 'text/plain');
     });
+    $('exportBundleBtn').addEventListener('click', exportAuditBundle);
+    $('bookmarkBtn').addEventListener('click', writeBookmark);
+    $('selftestBtn').addEventListener('click', runSelfTests);
+    ['cacheWaySel', 'cacheSizeSel', 'cacheLineSel'].forEach(function (id) {
+      $(id).addEventListener('change', reset);
+    });
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') { $('helpDialog').hidden = true; return; }
       if (!state.shortcuts) return;
@@ -579,7 +895,7 @@
       if (keys === 'off') { state.shortcuts = false; $('keysChk').checked = false; }
     } catch (e) { /* storage optional */ }
     state.speed = Number($('speedSel').value) || 1;
-    loadPreset(RV.PRESETS[0].id);
+    if (!restoreFromHash()) loadPreset(RV.PRESETS[0].id);
   }
 
   init();
@@ -594,6 +910,9 @@
     reset: reset,
     loadPreset: loadPreset,
     play: play,
-    pause: pause
+    pause: pause,
+    runSelfTests: runSelfTests,
+    writeBookmark: writeBookmark,
+    restoreFromHash: restoreFromHash
   };
 })();

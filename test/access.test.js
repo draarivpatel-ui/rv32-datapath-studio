@@ -134,7 +134,7 @@ test('the differential result is computed once per assembly and cached', () => {
 test('the misaligned preset is offered and verifies', () => {
   const h = app();
   const buttons = [...h.document.querySelectorAll('.preset-btn')];
-  assert.equal(buttons.length, 7);
+  assert.equal(buttons.length, 8);
   const mis = buttons.find(b => b.dataset.preset === 'misaligned');
   assert.ok(mis, 'misaligned preset button missing');
   mis.click();

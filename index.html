@@ -6,6 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>RV32 Datapath Studio</title>
 <meta name="description" content="Interactive RV32I assembler, five stage pipeline simulator and datapath inspector.">
+<link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -43,6 +44,8 @@
         <select id="predictSel">
           <option value="not-taken">not taken</option>
           <option value="taken">taken</option>
+          <option value="bimodal">bimodal 2-bit</option>
+          <option value="gshare">gshare</option>
         </select>
       </label>
       <label class="select-label" for="speedSel">Speed
@@ -130,17 +133,93 @@
     </table></div>
   </section>
 
+  <section class="panel predictor-panel" aria-labelledby="predHeading">
+    <div class="panel-head"><h2 id="predHeading">Branch predictor tournament</h2><span id="predBadge" class="badge">no run</span></div>
+    <p class="muted">Three predictors run the same program through the pipeline: static not-taken, a 2-bit saturating bimodal table and GShare (global history XOR program counter). A mispredict squashes IF and ID. The select next to Forwarding also runs the live machine on a dynamic predictor.</p>
+    <div class="table-scroll"><table id="predTable">
+      <thead><tr><th>Predictor</th><th>Branches</th><th>Mispredicts</th><th>Accuracy</th><th>Redirects</th><th>Flush cost</th><th>Cycles</th><th>CPI</th><th>Speedup</th></tr></thead>
+      <tbody id="predBody"></tbody>
+    </table></div>
+    <div class="subhead"><h3>Branch sites <span id="predSiteWho" class="hint"></span></h3><span class="hint">per static branch address</span></div>
+    <div class="table-scroll"><table id="siteTable">
+      <thead><tr><th>PC</th><th>Instruction</th><th>Resolves</th><th>Mispredicts</th><th>Accuracy</th></tr></thead>
+      <tbody id="siteBody"></tbody>
+    </table></div>
+    <div class="subhead"><h3>Predictor state</h3><span id="predStateHint" class="hint"></span></div>
+    <div id="predState" class="pred-state"></div>
+  </section>
+
   <section class="panel export-panel" aria-labelledby="exportHeading">
-    <div class="panel-head"><h2 id="exportHeading">Exports</h2></div>
-    <p class="muted">Download the assembled image, the functional trace, the cycle timeline and a verification report.</p>
+    <div class="panel-head"><h2 id="exportHeading">Exports and self tests</h2></div>
+    <p class="muted">Download the assembled image, the functional trace, the cycle timeline and a verification report. The audit bundle adds a checksummed pipeline trace, a hex memory image and a shareable bookmark link.</p>
     <div class="export-actions">
       <button id="exportJsonBtn" class="btn" type="button">Program JSON</button>
       <button id="exportTraceBtn" class="btn" type="button">Trace CSV</button>
       <button id="exportTimelineBtn" class="btn" type="button">Timeline CSV</button>
       <button id="exportReportBtn" class="btn" type="button">Verification report</button>
+      <button id="exportBundleBtn" class="btn" type="button">Audit bundle</button>
+      <button id="bookmarkBtn" class="btn" type="button">Bookmark URL</button>
+      <button id="selftestBtn" class="btn" type="button">Run self-tests</button>
     </div>
+    <label class="sr-only" for="bookmarkOut">Bookmark link</label>
+    <input id="bookmarkOut" class="bookmark-out" type="text" readonly placeholder="Bookmark link appears here">
+    <div id="selftestResult" class="compare-result" role="status">Self tests not run yet.</div>
+    <div id="selftestList" class="selftest-list"></div>
     <div class="subhead"><h3>Datapath components</h3></div>
     <div id="datapathList" class="datapath-list"></div>
+  </section>
+
+  <section class="panel cache-panel" aria-labelledby="cacheHeading">
+    <div class="panel-head"><h2 id="cacheHeading">L1 data cache</h2><span id="cacheBadge" class="badge">off</span></div>
+    <p class="muted">Every load and store address is traced through a configurable L1 cache (1 cycle hit, 12 cycle miss penalty, write allocate, write back, LRU inside each set). Misses are classified against a shadow fully associative cache.</p>
+    <div class="options-row">
+      <label class="select-label" for="cacheWaySel">Organization
+        <select id="cacheWaySel">
+          <option value="off">off</option>
+          <option value="1">direct mapped</option>
+          <option value="2">2 way LRU</option>
+        </select>
+      </label>
+      <label class="select-label" for="cacheSizeSel">Size
+        <select id="cacheSizeSel">
+          <option value="128">128 B</option>
+          <option value="256" selected>256 B</option>
+          <option value="512">512 B</option>
+          <option value="1024">1 KiB</option>
+        </select>
+      </label>
+      <label class="select-label" for="cacheLineSel">Line
+        <select id="cacheLineSel">
+          <option value="8">8 B</option>
+          <option value="16" selected>16 B</option>
+          <option value="32">32 B</option>
+        </select>
+      </label>
+    </div>
+    <div class="stat-grid cache-stats">
+      <div class="stat"><span class="k">Accesses</span><span class="v" id="cacheStatAccess">0</span></div>
+      <div class="stat"><span class="k">Hits</span><span class="v" id="cacheStatHit">0</span></div>
+      <div class="stat"><span class="k">Misses</span><span class="v" id="cacheStatMiss">0</span></div>
+      <div class="stat"><span class="k">Hit rate</span><span class="v" id="cacheStatRate">0%</span></div>
+      <div class="stat"><span class="k">AMAT</span><span class="v" id="cacheStatAmat">0.00</span></div>
+      <div class="stat"><span class="k">Extra cycles</span><span class="v" id="cacheStatStall">0</span></div>
+    </div>
+    <div id="cacheBreakdown" class="muted cache-breakdown">No accesses yet.</div>
+    <div class="subhead"><h3>Direct mapped vs 2 way on this program</h3></div>
+    <div class="table-scroll"><table id="cacheCompareTable">
+      <thead><tr><th>Cache</th><th>Accesses</th><th>Hits</th><th>Misses</th><th>Hit rate</th><th>Conflict</th><th>Capacity</th><th>AMAT</th></tr></thead>
+      <tbody id="cacheCompareBody"></tbody>
+    </table></div>
+    <div class="subhead"><h3>Recent accesses</h3><span id="cacheTraceHint" class="hint"></span></div>
+    <div class="table-scroll"><table id="cacheTraceTable">
+      <thead><tr><th>#</th><th>Address</th><th>Kind</th><th>Set</th><th>Way</th><th>Result</th></tr></thead>
+      <tbody id="cacheTraceBody"></tbody>
+    </table></div>
+    <div class="subhead"><h3>Line state</h3><span id="cacheLinesHint" class="hint"></span></div>
+    <div class="table-scroll"><table id="cacheLinesTable">
+      <thead><tr><th>Set</th><th>Way</th><th>V</th><th>D</th><th>Tag</th><th>Base</th></tr></thead>
+      <tbody id="cacheLinesBody"></tbody>
+    </table></div>
   </section>
 </main>
 
@@ -149,14 +228,16 @@
     <div class="panel-head"><h2 id="helpTitle">Studio guide</h2><button id="helpCloseBtn" class="btn ghost" type="button">Close</button></div>
     <div class="help-content">
       <p>Write RV32I assembly in the editor, or load a preset, then press Assemble. Every instruction is encoded by the two pass assembler, decoded into bit fields and loaded into both machines.</p>
-      <p><strong>Step cycle</strong> advances IF, ID, EX, MEM and WB by one clock. <strong>Play</strong> runs continuously until ebreak. Forwarding and static branch prediction can be toggled: the pipeline reports the resulting stalls, flushes and CPI.</p>
+      <p><strong>Step cycle</strong> advances IF, ID, EX, MEM and WB by one clock. <strong>Play</strong> runs continuously until ebreak. Forwarding and branch prediction can be toggled: the two static modes plus the bimodal and GShare predictors change the fetch stream, and the pipeline reports the resulting stalls, flushes and CPI.</p>
       <p><strong>Compare states</strong> runs both machines to ebreak and compares all 32 registers and the data segment. The Decode tab shows the machine code. Click a word to inspect its bit fields and control signals.</p>
+      <p>The <strong>predictor tournament</strong> scores not-taken, bimodal and GShare on the active program. The <strong>L1 data cache</strong> traces every load and store with 3C miss classification. <strong>Audit bundle</strong> downloads a checksummed trace, <strong>Bookmark URL</strong> links the whole configuration and <strong>Run self-tests</strong> executes the 60 check battery.</p>
       <p>Keyboard: <kbd>S</kbd> step, <kbd>P</kbd> play or pause, <kbd>R</kbd> reset, <kbd>A</kbd> assemble. Single key shortcuts can be turned off with the Shortcuts checkbox next to the speed control.</p>
     </div>
   </div>
 </div>
 
 <script src="src/rv32.js"></script>
+<script src="src/microarch.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
