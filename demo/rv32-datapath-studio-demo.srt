@@ -1,0 +1,63 @@
+1
+00:00:00,520 --> 00:00:16,963
+R V 32 Datapath Studio is an interactive R V 32 I workstation in the browser: a two pass assembler, a decoder, a five stage pipeline simulator, a branch predictor tournament, an L 1 cache model and a single cycle reference.
+
+2
+00:00:17,133 --> 00:00:24,898
+All forty base instructions plus the full pseudo instruction set assemble locally, with zero dependencies.
+
+3
+00:00:25,518 --> 00:00:34,483
+Eight presets seed the editor, and assembling resolves labels across text and data in two passes with inline error reporting.
+
+4
+00:00:34,653 --> 00:00:44,498
+Running executes the program through the real pipeline while the stat grid counts cycles, retired instructions, C P I, stalls and flushes.
+
+5
+00:00:45,118 --> 00:00:50,602
+The stage diagram and lanes show I F, I D, E X, M E M and W B with explicit latches.
+
+6
+00:00:50,772 --> 00:01:01,098
+A scoreboard detects read after write hazards: with forwarding only a load in E X forces a bubble, and without it producers stall their consumers.
+
+7
+00:01:01,268 --> 00:01:08,397
+Branches resolve in E X, so a misprediction squashes the younger instructions and counts the flush.
+
+8
+00:01:09,017 --> 00:01:18,704
+Every run is checked against an independent single cycle interpreter: registers, the data segment and the retirement count must agree.
+
+9
+00:01:18,874 --> 00:01:25,440
+The decode views show the machine code table, bit fields and control signals for every word.
+
+10
+00:01:26,060 --> 00:01:37,429
+The predictor tournament runs the same program through the real pipeline once per predictor and reports mispredicts, accuracy, redirects, cycles and speedup.
+
+11
+00:01:37,599 --> 00:01:43,968
+On the shipped playground preset, G Share learns the pattern and beats both static modes.
+
+12
+00:01:44,588 --> 00:01:51,713
+The cache workbench models direct mapped, two way and four way organizations with L R U replacement.
+
+13
+00:01:51,883 --> 00:02:01,407
+A shadow fully associative cache classifies every miss as compulsory, conflict or capacity, and squashed loads never touch the data.
+
+14
+00:02:01,577 --> 00:02:13,340
+Audit exports produce a hex image, a trace J S O N with S H A 256 checksums and a byte deterministic bundle, and a bookmark hash carries the whole configuration.
+
+15
+00:02:13,960 --> 00:02:24,287
+A sixty check battery runs inside the page, and three hundred forty six Node tests pass with zero failures, re verified inside this recording run.
+
+16
+00:02:24,457 --> 00:02:28,542
+R V 32 Datapath Studio. Architecture you can watch.

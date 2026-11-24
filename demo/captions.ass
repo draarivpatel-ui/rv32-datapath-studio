@@ -1,0 +1,30 @@
+[Script Info]
+Title: rv32-datapath-studio demo captions
+ScriptType: v4.00+
+PlayResX: 1920
+PlayResY: 1080
+WrapStyle: 0
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Cap,Helvetica,42,&H00FFFFFF,&H000019FF,&H88141414,&H00000000,-1,0,0,0,100,100,0,0,3,14,0,2,120,120,46,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.52,0:00:16.96,Cap,,0,0,0,,R V 32 Datapath Studio is an interactive R V 32 I workstation in the browser: a two pass assembler, a decoder, a five stage pipeline simulator, a branch predictor tournament, an L 1 cache model and a single cycle reference.
+Dialogue: 0,0:00:17.13,0:00:24.90,Cap,,0,0,0,,All forty base instructions plus the full pseudo instruction set assemble locally, with zero dependencies.
+Dialogue: 0,0:00:25.52,0:00:34.48,Cap,,0,0,0,,Eight presets seed the editor, and assembling resolves labels across text and data in two passes with inline error reporting.
+Dialogue: 0,0:00:34.65,0:00:44.50,Cap,,0,0,0,,Running executes the program through the real pipeline while the stat grid counts cycles, retired instructions, C P I, stalls and flushes.
+Dialogue: 0,0:00:45.12,0:00:50.60,Cap,,0,0,0,,The stage diagram and lanes show I F, I D, E X, M E M and W B with explicit latches.
+Dialogue: 0,0:00:50.77,0:01:01.10,Cap,,0,0,0,,A scoreboard detects read after write hazards: with forwarding only a load in E X forces a bubble, and without it producers stall their consumers.
+Dialogue: 0,0:01:01.27,0:01:08.40,Cap,,0,0,0,,Branches resolve in E X, so a misprediction squashes the younger instructions and counts the flush.
+Dialogue: 0,0:01:09.02,0:01:18.70,Cap,,0,0,0,,Every run is checked against an independent single cycle interpreter: registers, the data segment and the retirement count must agree.
+Dialogue: 0,0:01:18.87,0:01:25.44,Cap,,0,0,0,,The decode views show the machine code table, bit fields and control signals for every word.
+Dialogue: 0,0:01:26.06,0:01:37.43,Cap,,0,0,0,,The predictor tournament runs the same program through the real pipeline once per predictor and reports mispredicts, accuracy, redirects, cycles and speedup.
+Dialogue: 0,0:01:37.60,0:01:43.97,Cap,,0,0,0,,On the shipped playground preset, G Share learns the pattern and beats both static modes.
+Dialogue: 0,0:01:44.59,0:01:51.71,Cap,,0,0,0,,The cache workbench models direct mapped, two way and four way organizations with L R U replacement.
+Dialogue: 0,0:01:51.88,0:02:01.41,Cap,,0,0,0,,A shadow fully associative cache classifies every miss as compulsory, conflict or capacity, and squashed loads never touch the data.
+Dialogue: 0,0:02:01.58,0:02:13.34,Cap,,0,0,0,,Audit exports produce a hex image, a trace J S O N with S H A 256 checksums and a byte deterministic bundle, and a bookmark hash carries the whole configuration.
+Dialogue: 0,0:02:13.96,0:02:24.29,Cap,,0,0,0,,A sixty check battery runs inside the page, and three hundred forty six Node tests pass with zero failures, re verified inside this recording run.
+Dialogue: 0,0:02:24.46,0:02:28.54,Cap,,0,0,0,,R V 32 Datapath Studio. Architecture you can watch.

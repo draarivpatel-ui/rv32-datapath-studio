@@ -1,0 +1,22 @@
+R V 32 Datapath Studio is an interactive R V 32 I workstation in the browser: a two pass assembler, a decoder, a five stage pipeline simulator, a branch predictor tournament, an L 1 cache model and a single cycle reference.
+All forty base instructions plus the full pseudo instruction set assemble locally, with zero dependencies.
+
+Eight presets seed the editor, and assembling resolves labels across text and data in two passes with inline error reporting.
+Running executes the program through the real pipeline while the stat grid counts cycles, retired instructions, C P I, stalls and flushes.
+
+The stage diagram and lanes show I F, I D, E X, M E M and W B with explicit latches.
+A scoreboard detects read after write hazards: with forwarding only a load in E X forces a bubble, and without it producers stall their consumers.
+Branches resolve in E X, so a misprediction squashes the younger instructions and counts the flush.
+
+Every run is checked against an independent single cycle interpreter: registers, the data segment and the retirement count must agree.
+The decode views show the machine code table, bit fields and control signals for every word.
+
+The predictor tournament runs the same program through the real pipeline once per predictor and reports mispredicts, accuracy, redirects, cycles and speedup.
+On the shipped playground preset, G Share learns the pattern and beats both static modes.
+
+The cache workbench models direct mapped, two way and four way organizations with L R U replacement.
+A shadow fully associative cache classifies every miss as compulsory, conflict or capacity, and squashed loads never touch the data.
+Audit exports produce a hex image, a trace J S O N with S H A 256 checksums and a byte deterministic bundle, and a bookmark hash carries the whole configuration.
+
+A sixty check battery runs inside the page, and three hundred forty six Node tests pass with zero failures, re verified inside this recording run.
+R V 32 Datapath Studio. Architecture you can watch.

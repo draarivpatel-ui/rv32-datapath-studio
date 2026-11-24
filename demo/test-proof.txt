@@ -1,0 +1,7 @@
+RV32 Datapath Studio - verification proof
+commit: 72056d2 (captured during scripts/record-demo.mjs)
+
+$ node --test test/
+  tests 346, pass 346, fail 0
+$ hark_honesty_and_defect_harness.py --audit <repo>
+  Audited 29 files in rv32-datapath-studio: 0 violation(s).

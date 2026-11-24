@@ -1,0 +1,126 @@
+{
+ "voice": "OmniVoice-bf16 (Aariv voice clone)",
+ "seed": 1,
+ "sr": 24000,
+ "lead": 0.6,
+ "gap_sent": 0.3,
+ "gap_para": 0.75,
+ "tail": 1,
+ "total": 149.492,
+ "wav_seconds": 149.492,
+ "words": 335,
+ "sentences": [
+  {
+   "para": 0,
+   "sent": 0,
+   "text": "R V 32 Datapath Studio is an interactive R V 32 I workstation in the browser: a two pass assembler, a decoder, a five stage pipeline simulator, a branch predictor tournament, an L 1 cache model and a single cycle reference.",
+   "dur": 16.313,
+   "start": 0.6
+  },
+  {
+   "para": 0,
+   "sent": 1,
+   "text": "All forty base instructions plus the full pseudo instruction set assemble locally, with zero dependencies.",
+   "dur": 7.635,
+   "start": 17.213
+  },
+  {
+   "para": 1,
+   "sent": 0,
+   "text": "Eight presets seed the editor, and assembling resolves labels across text and data in two passes with inline error reporting.",
+   "dur": 8.835,
+   "start": 25.598
+  },
+  {
+   "para": 1,
+   "sent": 1,
+   "text": "Running executes the program through the real pipeline while the stat grid counts cycles, retired instructions, C P I, stalls and flushes.",
+   "dur": 9.715,
+   "start": 34.733
+  },
+  {
+   "para": 2,
+   "sent": 0,
+   "text": "The stage diagram and lanes show I F, I D, E X, M E M and W B with explicit latches.",
+   "dur": 5.354,
+   "start": 45.198
+  },
+  {
+   "para": 2,
+   "sent": 1,
+   "text": "A scoreboard detects read after write hazards: with forwarding only a load in E X forces a bubble, and without it producers stall their consumers.",
+   "dur": 10.196,
+   "start": 50.852
+  },
+  {
+   "para": 2,
+   "sent": 2,
+   "text": "Branches resolve in E X, so a misprediction squashes the younger instructions and counts the flush.",
+   "dur": 6.999,
+   "start": 61.348
+  },
+  {
+   "para": 3,
+   "sent": 0,
+   "text": "Every run is checked against an independent single cycle interpreter: registers, the data segment and the retirement count must agree.",
+   "dur": 9.557,
+   "start": 69.097
+  },
+  {
+   "para": 3,
+   "sent": 1,
+   "text": "The decode views show the machine code table, bit fields and control signals for every word.",
+   "dur": 6.436,
+   "start": 78.954
+  },
+  {
+   "para": 4,
+   "sent": 0,
+   "text": "The predictor tournament runs the same program through the real pipeline once per predictor and reports mispredicts, accuracy, redirects, cycles and speedup.",
+   "dur": 11.239,
+   "start": 86.14
+  },
+  {
+   "para": 4,
+   "sent": 1,
+   "text": "On the shipped playground preset, G Share learns the pattern and beats both static modes.",
+   "dur": 6.239,
+   "start": 97.679
+  },
+  {
+   "para": 5,
+   "sent": 0,
+   "text": "The cache workbench models direct mapped, two way and four way organizations with L R U replacement.",
+   "dur": 6.995,
+   "start": 104.668
+  },
+  {
+   "para": 5,
+   "sent": 1,
+   "text": "A shadow fully associative cache classifies every miss as compulsory, conflict or capacity, and squashed loads never touch the data.",
+   "dur": 9.394,
+   "start": 111.963
+  },
+  {
+   "para": 5,
+   "sent": 2,
+   "text": "Audit exports produce a hex image, a trace J S O N with S H A 256 checksums and a byte deterministic bundle, and a bookmark hash carries the whole configuration.",
+   "dur": 11.633,
+   "start": 121.657
+  },
+  {
+   "para": 6,
+   "sent": 0,
+   "text": "A sixty check battery runs inside the page, and three hundred forty six Node tests pass with zero failures, re verified inside this recording run.",
+   "dur": 10.197,
+   "start": 134.04
+  },
+  {
+   "para": 6,
+   "sent": 1,
+   "text": "R V 32 Datapath Studio. Architecture you can watch.",
+   "dur": 3.955,
+   "start": 144.537
+  }
+ ]
+}
