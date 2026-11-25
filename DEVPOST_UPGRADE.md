@@ -51,16 +51,21 @@ npm test
 
 which expands to `node --test --test-reporter=spec test/*.test.js`.
 
-**183 passed, 0 failed, 0 skipped.**
+**346 passed, 0 failed, 0 skipped.**
 
 | Check | Coverage |
 | --- | --- |
 | Assembler, decoder, ALU, memory | 26 tests |
-| Functional and differential pipeline | 39 tests |
+| Functional and differential pipeline | 47 tests |
+| Predictor state and integration | 41 tests |
+| Cache geometry, classification and instrumentation | 33 tests |
+| Audit, checksum, bundle and bookmark checks | 36 tests |
+| Workbench battery and rendering | 27 tests |
+| Adversarial input regressions | 21 tests |
 | Correctness invariants and exports | 18 tests |
 | Hardening regressions | 47 tests |
 | DOM interaction | 35 tests |
-| Accessibility and security | 18 tests |
+| Accessibility and security | 15 tests |
 | RV32I base instruction round trips | 40 |
 | Presets checked across four configurations | 28 preset and configuration pairs |
 | Generated ALU, immediate, shift and branch programs | 10 ops, 6 ops, 12 shift cases, 24 branch cases, each across 4 configurations |

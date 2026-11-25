@@ -20,7 +20,7 @@
   --line: #cddce9;
   --text: #172838;
   --muted: #5b7189;
-  --accent: #007c91;
+  --accent: #007685;
   --accent-2: #a35a00;
   --good: #1b7f32;
   --bad: #b3261e;
@@ -59,7 +59,6 @@ p { margin: 0 0 8px; }
   font: 700 15px var(--mono); color: var(--bg); background: var(--accent);
   padding: 10px 12px; border-radius: 8px; letter-spacing: 0.04em;
 }
-.brand p { color: var(--muted); font-size: 12px; margin: 2px 0 0; }
 .top-actions { display: flex; gap: 8px; }
 
 .layout {
