@@ -227,3 +227,10 @@ test('bare node test discovery sees only real test suites in the test directory'
   assert.ok(fs.existsSync(path.join(repo, 'scripts', 'browser-audit.mjs')), 'browser audit remains available outside test discovery');
   assert.ok(fs.existsSync(path.join(repo, 'scripts', 'dom-harness.cjs')), 'DOM harness remains available outside test discovery');
 });
+
+test('repository scripts never use dynamic code evaluation', () => {
+  for (const f of ['scripts/record-demo.mjs', 'scripts/browser-audit.mjs', 'app.js', 'src/rv32.js', 'src/microarch.js']) {
+    const text = fs.readFileSync(path.join(repo, f), 'utf8');
+    assert.doesNotMatch(text, /\beval\s*\(|new Function/, f + ' uses dynamic code evaluation');
+  }
+});
