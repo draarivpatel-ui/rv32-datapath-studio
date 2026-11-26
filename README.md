@@ -84,7 +84,7 @@ Byte addressed, little endian, 64 KiB. Signed and unsigned byte and halfword loa
 
 Verified on Node v26.8.1 with `npm test`:
 
-- 347 tests, 347 passed, 0 failed.
+- 348 tests, 348 passed, 0 failed.
 - 26 assembler, decoder, ALU and memory tests.
 - 47 functional and pipeline differential tests. Every one of the eight presets, all ten ALU operations, all six immediate operations, twelve shift cases, nested loops, load store chains and all six branch conditions are compared across pipeline configurations.
 - 41 predictor tests: saturating counter transitions, bimodal indexing and aliasing, GShare history shifts and mispredict repair, static mode parity, architectural equivalence under dynamic predictors and tournament metrics.

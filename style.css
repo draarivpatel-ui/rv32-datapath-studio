@@ -336,3 +336,15 @@ kbd { font: 11px var(--mono); background: var(--panel-2); border: 1px solid var(
   tr, .stat, .stage-box, .reg-cell, .mem-cell, .dp-item, .control-item { break-inside: avoid; }
 }
 @page { margin: 11mm; }
+
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
