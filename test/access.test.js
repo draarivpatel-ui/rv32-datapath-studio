@@ -93,6 +93,11 @@ test('the hidden attribute beats display flex on the help dialog backdrop', () =
 test('interactive elements get a visible focus indicator rule', () => {
   const css = fs.readFileSync(path.join(repo, 'style.css'), 'utf8');
   assert.match(css, /:focus-visible\s*\{[^}]*outline:\s*2px solid var\(--accent\)/);
+  assert.match(css, /@media\s+print\b[\s\S]*\.top-actions[\s\S]*display:\s*none/, 'print CSS must hide interactive header controls');
+  assert.match(css, /\.check\s*\{[^}]*min-height:\s*28px/, 'checkbox labels must be WCAG-sized click targets');
+  assert.match(css, /@media\s+print\b[\s\S]*overflow-x:\s*auto/, 'print tables must not widen the page');
+  assert.match(css, /@media\s+print\b[\s\S]*:root\[data-theme="dark"\]/, 'print tokens must override the active theme');
+  assert.match(css, /@media\s+print\b[\s\S]*textarea#asmSource\s*\{[^}]*font:\s*10px\/1\.3/, 'printed source must fit the preset program');
 });
 
 test('tabs expose aria-controls wiring to their panels', () => {

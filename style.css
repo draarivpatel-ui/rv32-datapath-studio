@@ -126,8 +126,8 @@ textarea#asmSource:focus { outline: 2px solid var(--accent); outline-offset: -1p
   margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line);
   font-size: 12px; color: var(--muted);
 }
-.check { display: flex; align-items: center; gap: 6px; cursor: pointer; }
-.check input { accent-color: var(--accent); }
+.check { display: flex; align-items: center; gap: 6px; min-height: 28px; cursor: pointer; }
+.check input { width: 18px; height: 18px; min-height: 0; margin: 0; flex: 0 0 auto; accent-color: var(--accent); }
 .select-label { display: flex; align-items: center; gap: 6px; }
 select {
   background: var(--panel-2); color: var(--text); border: 1px solid var(--line);
@@ -313,3 +313,26 @@ kbd { font: 11px var(--mono); background: var(--panel-2); border: 1px solid var(
   .stage-diagram { grid-template-columns: repeat(2, 1fr); }
   .reg-grid, .mem-grid, .control-grid, .datapath-list { grid-template-columns: repeat(2, 1fr); }
 }
+
+@media print {
+  :root, :root[data-theme="dark"], :root[data-theme="light"] {
+    --bg: #ffffff; --panel: #ffffff; --panel-2: #f4f7fa; --line: #b8c3cf;
+    --text: #17202b; --muted: #4e5d6d; --accent: #006a78; --accent-2: #765000;
+    --good: #176b32; --bad: #9c2420; --bubble: #5a3d91; --shadow: none;
+  }
+  body { background: #ffffff; color: var(--text); font-size: 11px; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .topbar { padding: 0 0 8px; background: #ffffff; border-bottom: 2px solid var(--text); }
+  .top-actions, .preset-row, .editor-actions, .pipeline-controls, .reference-actions, .export-actions,
+  .options-row, .tabs, .panel-head .check, .dialog-backdrop, #bookmarkOut { display: none !important; }
+  .layout { display: block; max-width: none; padding: 10mm 0 0; }
+  .panel { border: 1px solid var(--line); border-radius: 4px; box-shadow: none; padding: 9px 11px; margin: 0 0 7mm; break-inside: avoid; }
+  .panel-head { margin-bottom: 7px; }
+  textarea#asmSource { min-height: 0; height: 44mm; resize: none; background: #ffffff; color: var(--text); border-color: var(--line); font: 10px/1.3 var(--mono); padding-block: 8px; }
+  .table-scroll, .timeline-scroll, .trace-scroll, .selftest-list { max-height: none; overflow-y: visible; }
+  .table-scroll, .timeline-scroll, .trace-scroll { overflow-x: auto; }
+  th { position: static; }
+  table { font-size: 9px; }
+  th, td { padding: 3px 5px; }
+  tr, .stat, .stage-box, .reg-cell, .mem-cell, .dp-item, .control-item { break-inside: avoid; }
+}
+@page { margin: 11mm; }
