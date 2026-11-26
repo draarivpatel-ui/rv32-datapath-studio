@@ -7,7 +7,7 @@
 // requests and horizontal overflow.
 //
 // Usage:
-//   PLAYWRIGHT_REQUIRE_BASE=/path/to/node_modules node test/browser-audit.mjs
+//   PLAYWRIGHT_REQUIRE_BASE=/path/to/node_modules node scripts/browser-audit.mjs
 // PLAYWRIGHT_REQUIRE_BASE points at a node_modules directory that contains
 // playwright (it is an audit tool dependency, never a runtime one).
 

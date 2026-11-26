@@ -220,3 +220,10 @@ test('index.html loads only local scripts and links the local stylesheet', () =>
   assert.match(html, /<link[^>]+href="style\.css"/);
   assert.ok(!/https?:\/\//.test(html), 'no external URLs');
 });
+
+test('bare node test discovery sees only real test suites in the test directory', () => {
+  const entries = fs.readdirSync(path.join(repo, 'test'));
+  assert.deepEqual(entries.filter(f => !f.endsWith('.test.js')).sort(), []);
+  assert.ok(fs.existsSync(path.join(repo, 'scripts', 'browser-audit.mjs')), 'browser audit remains available outside test discovery');
+  assert.ok(fs.existsSync(path.join(repo, 'scripts', 'dom-harness.cjs')), 'DOM harness remains available outside test discovery');
+});

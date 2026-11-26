@@ -2,7 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');
-const { boot } = require('./dom-harness.cjs');
+const { boot } = require('../scripts/dom-harness.cjs');
 const RV = require('../src/rv32.js');
 const MC = require('../src/microarch.js');
 

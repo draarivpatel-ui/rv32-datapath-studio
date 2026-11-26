@@ -84,7 +84,7 @@ Byte addressed, little endian, 64 KiB. Signed and unsigned byte and halfword loa
 
 Verified on Node v26.8.1 with `npm test`:
 
-- 346 tests, 346 passed, 0 failed.
+- 347 tests, 347 passed, 0 failed.
 - 26 assembler, decoder, ALU and memory tests.
 - 47 functional and pipeline differential tests. Every one of the eight presets, all ten ALU operations, all six immediate operations, twelve shift cases, nested loops, load store chains and all six branch conditions are compared across pipeline configurations.
 - 41 predictor tests: saturating counter transitions, bimodal indexing and aliasing, GShare history shifts and mispredict repair, static mode parity, architectural equivalence under dynamic predictors and tournament metrics.
@@ -93,7 +93,7 @@ Verified on Node v26.8.1 with `npm test`:
 - 27 workbench tests: battery coverage, panel rendering, control wiring, downloads, bookmarking and hash restore through the local DOM adapter.
 - 21 adversarial tests, 18 correctness invariants and export tests, 47 hardening tests, 35 DOM interaction tests and 15 accessibility and security tests.
 
-A headless Chromium audit (`test/browser-audit.mjs`) additionally exercises the real page at 1440x900 and 390x844: predictor selection, cache configuration, stepping, running, all exports, bookmark restore and the self tests. 38 checks, all passing: zero console errors, zero uncaught page errors, zero external network requests and zero horizontal overflow.
+A headless Chromium audit (`scripts/browser-audit.mjs`) additionally exercises the real page at 1440x900 and 390x844: predictor selection, cache configuration, stepping, running, all exports, bookmark restore and the self tests. 38 checks, all passing: zero console errors, zero uncaught page errors, zero external network requests and zero horizontal overflow.
 
 The differential check also runs in the browser on every assembly and is displayed in the pipeline panel. The 60 check self test battery is exposed as `RV32Micro.selfTests()` and behind the Run Self-Tests button.
 
@@ -106,7 +106,7 @@ The differential check also runs in the browser on every assembly and is display
 | `index.html` | Studio layout and controls |
 | `style.css` | Responsive light and dark theme |
 | `app.js` | Browser controller and visualization |
-| `test/dom-harness.cjs` | Deterministic local DOM adapter for Node tests |
+| `scripts/dom-harness.cjs` | Deterministic local DOM adapter for Node tests |
 | `test/engine.test.js` | Decoder, assembler, ALU and memory tests |
 | `test/pipeline.test.js` | Functional and differential pipeline tests |
 | `test/predictors.test.js` | Predictor state machines and pipeline integration |
@@ -115,7 +115,7 @@ The differential check also runs in the browser on every assembly and is display
 | `test/workbench.test.js` | Self test battery and workbench UI tests |
 | `test/invariants.test.js` | Structural invariants, CPI, exports and source hygiene |
 | `test/ui.test.js` | DOM interaction tests |
-| `test/browser-audit.mjs` | Headless Chromium audit for both viewports |
+| `scripts/browser-audit.mjs` | Headless Chromium audit for both viewports |
 | `DEVPOST_UPGRADE.md` | Build and verification narrative |
 
 ## License

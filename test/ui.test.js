@@ -3,7 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { boot } = require('./dom-harness.cjs');
+const { boot } = require('../scripts/dom-harness.cjs');
 
 const repo = path.join(__dirname, '..');
 const app = options => boot(repo, options);
