@@ -278,3 +278,24 @@ test('out of range addresses read as zero and refuse writes', () => {
   assert.equal(m.read(R.MEM_SIZE - 1, 4, true), 0);
   assert.equal(m.write(R.MEM_SIZE - 1, 5, 4), false);
 });
+
+test('a write crossing out of protected text leaves no partial bytes behind', () => {
+  const p = R.assemble('addi t0, zero, 1\nebreak');
+  const m = R.createMemory(p);
+  const before = m.read(8, 4, true);
+  assert.equal(m.write(6, 0x11223344, 4), false);
+  assert.equal(m.read(8, 4, true), before);
+});
+
+test('text cannot overlap the data segment or leave the memory model', () => {
+  const tooLong = Array.from({ length: 1025 }, () => 'nop').join('\n') + '\nebreak';
+  assert.throws(() => R.assemble(tooLong), /text segment.*memory|memory.*text segment/);
+  const atLimit = Array.from({ length: 1023 }, () => 'nop').join('\n') + '\nebreak';
+  assert.equal(R.assemble(atLimit).text.length, 1024);
+});
+
+test('data larger than the 64 KiB memory model is rejected instead of truncated', () => {
+  const capacity = R.MEM_SIZE - R.DATA_BASE;
+  assert.throws(() => R.assemble('.data\n.space ' + (capacity + 1)), /data segment.*memory|memory.*data segment/);
+  assert.equal(R.assemble('.data\n.space ' + capacity).data.length, capacity);
+});

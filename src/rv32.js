@@ -739,6 +739,9 @@
       if (section === 'data' && (opLc === '.align' || opLc === '.balign' || opLc === '.p2align')) {
         var unit0 = alignUnit(opLc, s.args[0] || '', s);
         dataPos = Math.ceil(dataPos / unit0) * unit0;
+        if (DATA_BASE + dataPos > MEM_SIZE) {
+          throw asmError(s.line, 'data segment exceeds the 64 KiB memory model', s.raw);
+        }
       }
       defineLabel(s, section === 'text' ? addr : (DATA_BASE + dataPos));
 
@@ -749,6 +752,9 @@
         if (section === 'data') {
           try { dataPos += dataByteCount(s, pass1View()); }
           catch (e) { throw asmError(s.line, e.message, s.raw); }
+          if (DATA_BASE + dataPos > MEM_SIZE) {
+            throw asmError(s.line, 'data segment exceeds the 64 KiB memory model', s.raw);
+          }
         }
         continue;
       }
@@ -759,6 +765,9 @@
       s.expansion = ex.list;
       s.pseudo = ex.pseudo;
       addr += 4 * s.expansion.length;
+      if (addr > DATA_BASE) {
+        throw asmError(s.line, 'text segment exceeds the memory model before the data base', s.raw);
+      }
     }
 
     /* Resolve .equ symbols now that every label address is known. */
@@ -931,14 +940,15 @@
         return v;
       },
       write: function (addr, value, width) {
-        var a = u32(addr), u = u32(value), ok = true;
+        var a = u32(addr), u = u32(value);
         for (var k = 0; k < width; k++) {
           var p = a + k;
-          if (p < 0 || p >= MEM_SIZE) { ok = false; continue; }
-          if (p >= 0 && p < MEM_SIZE && isTextAddr(program, p)) { ok = false; continue; }
-          bytes[p] = (u >>> (8 * k)) & 0xff;
+          if (p < 0 || p >= MEM_SIZE || isTextAddr(program, p)) return false;
         }
-        return ok;
+        for (var q = 0; q < width; q++) {
+          bytes[a + q] = (u >>> (8 * q)) & 0xff;
+        }
+        return true;
       }
     };
   }

@@ -67,7 +67,7 @@ Every configuration is checked against an independent single cycle interpreter t
 
 ### Memory
 
-Byte addressed, little endian, 64 KiB. Signed and unsigned byte and halfword loads. Stores to the text segment are rejected.
+Byte addressed, little endian, 64 KiB. Signed and unsigned byte and halfword loads. Stores to the text segment are rejected. The fixed layout holds at most 1024 text words before the `0x1000` data base and 61,440 data bytes; larger assemblies fail instead of silently truncating.
 
 ### Studio (`index.html`, `style.css`, `app.js`)
 
@@ -84,8 +84,8 @@ Byte addressed, little endian, 64 KiB. Signed and unsigned byte and halfword loa
 
 Verified on MSI with Node v26.13.1 and `npm test`:
 
-- 358 tests, 358 passed, 0 failed.
-- 26 assembler, decoder, ALU and memory tests.
+- 361 tests, 361 passed, 0 failed.
+- 29 assembler, decoder, ALU and memory tests.
 - 47 functional and pipeline differential tests. Every one of the eight presets, all ten ALU operations, all six immediate operations, twelve shift cases, nested loops, load store chains and all six branch conditions are compared across pipeline configurations.
 - 41 predictor tests: saturating counter transitions, bimodal indexing and aliasing, GShare history shifts and mispredict repair, static mode parity, architectural equivalence under dynamic predictors and tournament metrics.
 - 33 cache tests: geometry validation, hit and miss accounting, 3C classification, LRU eviction, line spanning accesses, program tracing and engine instrumentation.
