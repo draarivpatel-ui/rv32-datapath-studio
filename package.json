@@ -4,11 +4,11 @@
   "private": true,
   "description": "Zero dependency RV32I assembler, five stage pipeline simulator and interactive datapath studio.",
   "scripts": {
-    "test": "node --test --test-reporter=spec test/*.test.js",
+    "test": "node --test --test-reporter=spec test/*.test.js static-integrity.test.mjs",
     "demo:synth": "node scripts/record-demo.mjs synth",
     "demo:capture": "node scripts/record-demo.mjs capture",
     "demo:check": "node scripts/record-demo.mjs check",
-    "start": "node -e \"const h=require('node:http'),f=require('node:fs'),p=require('node:path');h.createServer((q,r)=>{const x=q.url==='/'?'/index.html':q.url.split('?')[0];const file=p.join(process.cwd(),x);try{const b=f.readFileSync(file);r.writeHead(200,{'Content-Type':x.endsWith('.js')?'text/javascript':x.endsWith('.css')?'text/css':'text/html'});r.end(b)}catch(e){r.writeHead(404);r.end('Not found')}}).listen(8000,()=>console.log('http://localhost:8000'))\""
+    "start": "node scripts/serve.mjs 8000"
   },
   "engines": { "node": ">=22" },
   "license": "MIT"

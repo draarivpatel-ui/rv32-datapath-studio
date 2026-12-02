@@ -2,11 +2,14 @@
 // Node stdlib only. Usage: node scripts/serve.mjs [port]
 
 import { createServer } from 'node:http';
-import { readFile } from 'node:fs/promises';
-import { join, normalize, extname } from 'node:path';
+import { readFile, realpath } from 'node:fs/promises';
+import { join, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const root = fileURLToPath(new URL('../', import.meta.url));
+const root = await realpath(fileURLToPath(new URL('../', import.meta.url)));
+const PUBLIC_FILES = new Set([
+  '/index.html', '/style.css', '/app.js', '/src/rv32.js', '/src/microarch.js',
+]);
 const port = Number(process.argv[2] || process.env.PORT || 8080);
 
 const MIME = {
@@ -25,11 +28,14 @@ const MIME = {
 export function createStaticServer(listenPort = port) {
   const server = createServer(async (req, res) => {
     try {
-      const url = new URL(req.url, 'http://localhost');
-      let path = decodeURIComponent(url.pathname);
-      if (path.endsWith('/')) path += 'index.html';
-      const file = normalize(join(root, path));
-      if (!file.startsWith(normalize(root))) {
+      let path = decodeURIComponent(req.url.split('?')[0]);
+      if (path === '/') path = '/index.html';
+      if (!PUBLIC_FILES.has(path)) {
+        res.writeHead(403).end('forbidden');
+        return;
+      }
+      const file = join(root, path);
+      if (await realpath(file) !== file) {
         res.writeHead(403).end('forbidden');
         return;
       }
