@@ -2,7 +2,7 @@
 
 An interactive RV32I workstation: a two pass assembler, a machine code decoder, a five stage pipeline simulator, a branch predictor tournament bench, an L1 data cache model and a single cycle functional reference model, all running locally in the browser with zero dependencies.
 
-**Live demo:** [https://aariv.me/rv32-datapath-studio/](https://aariv.me/rv32-datapath-studio/)
+**Live demo:** [https://aariv.xyz/rv32-datapath-studio/](https://aariv.xyz/rv32-datapath-studio/)
 
 ## Quick start
 
