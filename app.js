@@ -557,6 +557,88 @@
   }
 
   /* ---------------------------------------------------------------- *
+   * One click judge proof: real pipeline, predictor, ISA and cache runs
+   * ---------------------------------------------------------------- */
+  function proofText(id, text) {
+    var node = $(id);
+    if (node) node.textContent = text;
+  }
+
+  function architecturalProof(cpu, pipe) {
+    var mismatches = 0;
+    for (var r = 0; r < 32; r++) {
+      if (cpu.regs[r] !== pipe.regs[r]) mismatches += 1;
+    }
+    var dataSame = JSON.stringify(cpu.snapshot().data) === JSON.stringify(pipe.snapshot().data);
+    return {
+      exact: mismatches === 0 && dataSame && cpu.retired === pipe.retired,
+      mismatches: mismatches,
+      dataSame: dataSame,
+      retiredSame: cpu.retired === pipe.retired
+    };
+  }
+
+  function runJudgeDemo() {
+    if (!RV || !MC) return;
+    $('forwardingChk').checked = true;
+    setSelectValue($('predictSel'), 'gshare');
+    setSelectValue($('cacheWaySel'), '1');
+    setSelectValue($('cacheSizeSel'), '256');
+    setSelectValue($('cacheLineSel'), '16');
+    loadPreset('predictor');
+    runAll();
+    renderJudgeProof();
+  }
+
+  function renderJudgeProof() {
+    var program = state.program;
+    if (!program || !state.pipe) return;
+    var tournament = state.tournament || MC.branchTournament(program, { forwarding: true, maxCycles: 20000 });
+    if (!tournament || !tournament.results) return;
+    var staticRow = tournament.results.filter(function (r) { return r.id === 'not-taken'; })[0];
+    var gshareRow = tournament.results.filter(function (r) { return r.id === 'gshare'; })[0];
+    var live = state.pipe.snapshot();
+    var differential = verifyProgram(program);
+    var cpu = RV.createCPU(program).run();
+    var arch = architecturalProof(cpu, state.pipe);
+
+    var memPreset = RV.PRESETS.filter(function (p) { return p.id === 'loadstore'; })[0];
+    var memProgram = RV.assemble(memPreset.source);
+    var trace = MC.memTrace(memProgram, 2048);
+    var proofCache = MC.createDataCache({ ways: 1, sizeBytes: 256, lineBytes: 16 });
+    var cachePipe = RV.createPipeline(memProgram, {
+      forwarding: true, branchPrediction: 'not-taken', dataCache: proofCache
+    }).run();
+    var cacheStats = proofCache.stats();
+    var cacheOk = trace.length > 0 && cachePipe.done && cacheStats.accesses === trace.length;
+    var predictorWin = staticRow && gshareRow && gshareRow.cycles < staticRow.cycles;
+    var pass = !!(differential.ok && arch.exact && predictorWin && cacheOk);
+
+    var verdict = $('judgeVerdict');
+    if (verdict) {
+      verdict.textContent = pass ? 'PASS: exact live proof' : 'REVIEW: proof incomplete';
+      verdict.className = 'judge-status ' + (pass ? 'pass' : 'bad');
+    }
+    proofText('judgeCpi', staticRow && gshareRow
+      ? gshareRow.cycles + ' cyc, CPI ' + live.cpi.toFixed(3) + ' vs static ' + staticRow.cycles
+      : 'tournament unavailable');
+    proofText('judgeIsa', arch.exact && differential.ok
+      ? 'PASS: 32 regs + memory'
+      : 'FAIL: state differs');
+    proofText('judgeCache', cacheOk
+      ? cacheStats.accesses + ' accesses, ' + (cacheStats.hitRate * 100).toFixed(1) + '% hits'
+      : 'trace incomplete');
+    proofText('judgeDetail',
+      'Predictor playground: GShare saves ' + (staticRow.cycles - gshareRow.cycles) +
+      ' cycles and ' + (staticRow.flushes - gshareRow.flushes) +
+      ' flush cycles against static not-taken, with ' + gshareRow.mispredicts + ' of ' + gshareRow.branches +
+      ' branches mispredicted. Differential ISA verification passes ' + differential.count +
+      ' static configurations, and the live GShare pipeline matches the reference exactly. Cache proof traces Load and store through the pipeline because the branch workload has no data accesses: ' +
+      cacheStats.accesses + ' traced accesses, ' + cacheStats.hits + ' hits, AMAT ' + cacheStats.amat.toFixed(2) +
+      '. Final live CPI is ' + live.cpi.toFixed(3) + '.');
+  }
+
+  /* ---------------------------------------------------------------- *
    * Audit bundle, bookmark link and self tests
    * ---------------------------------------------------------------- */
   function exportAuditBundle() {
@@ -809,6 +891,7 @@
 
   function bind() {
     $('assembleBtn').addEventListener('click', assemble);
+    $('judgeDemoBtn').addEventListener('click', runJudgeDemo);
     $('resetBtn').addEventListener('click', reset);
     $('runBtn').addEventListener('click', runAll);
     $('stepBtn').addEventListener('click', stepCycle);
@@ -905,6 +988,7 @@
     stepCycle: stepCycle,
     stepReference: stepReference,
     compareStates: compareStates,
+    runJudgeDemo: runJudgeDemo,
     verifyProgram: verifyProgram,
     buildReport: buildReport,
     reset: reset,

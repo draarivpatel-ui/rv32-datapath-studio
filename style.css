@@ -71,6 +71,32 @@ p { margin: 0 0 8px; }
   border-radius: 12px; padding: 16px; box-shadow: var(--shadow);
   min-width: 0;
 }
+.judge-panel {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(240px, 1fr) auto minmax(420px, 1.25fr);
+  gap: 14px;
+  align-items: center;
+}
+.judge-copy p { color: var(--muted); margin: 5px 0 0; }
+.judge-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.judge-proof {
+  display: grid; gap: 8px;
+  background: var(--panel-2); border: 1px solid var(--line);
+  border-radius: 9px; padding: 10px;
+}
+.judge-proof-head { display: flex; justify-content: space-between; gap: 10px; align-items: center; }
+.judge-status { font: 700 11px var(--mono); color: var(--accent-2); }
+.judge-status.pass { color: var(--good); }
+.judge-status.bad { color: var(--bad); }
+.judge-proof-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+.judge-metric {
+  background: var(--panel); border: 1px solid var(--line);
+  border-radius: 7px; padding: 7px 8px; min-width: 0;
+}
+.judge-metric span { display: block; color: var(--muted); font-size: 10px; }
+.judge-metric strong { display: block; color: var(--accent); font: 700 11px var(--mono); margin-top: 3px; }
+.judge-detail { margin: 0; color: var(--muted); font-size: 11px; }
 .editor-panel { grid-row: span 2; }
 .pipeline-panel { grid-column: 2; }
 .code-panel { grid-column: 1; }
@@ -304,6 +330,8 @@ kbd { font: 11px var(--mono); background: var(--panel-2); border: 1px solid var(
 
 @media (max-width: 1100px) {
   .layout { grid-template-columns: 1fr; }
+  .judge-panel { grid-template-columns: 1fr; }
+  .judge-proof-grid { grid-template-columns: 1fr; }
   .editor-panel, .pipeline-panel, .code-panel, .regs-panel, .reference-panel, .export-panel,
   .predictor-panel, .cache-panel { grid-column: 1; grid-row: auto; }
   .stat-grid { grid-template-columns: repeat(3, 1fr); }
@@ -322,7 +350,7 @@ kbd { font: 11px var(--mono); background: var(--panel-2); border: 1px solid var(
   }
   body { background: #ffffff; color: var(--text); font-size: 11px; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   .topbar { padding: 0 0 8px; background: #ffffff; border-bottom: 2px solid var(--text); }
-  .top-actions, .preset-row, .editor-actions, .pipeline-controls, .reference-actions, .export-actions,
+  .top-actions, .preset-row, .editor-actions, .pipeline-controls, .reference-actions, .export-actions, .judge-actions,
   .options-row, .tabs, .panel-head .check, .dialog-backdrop, #bookmarkOut { display: none !important; }
   .layout { display: block; max-width: none; padding: 10mm 0 0; }
   .panel { border: 1px solid var(--line); border-radius: 4px; box-shadow: none; padding: 9px 11px; margin: 0 0 7mm; break-inside: avoid; }

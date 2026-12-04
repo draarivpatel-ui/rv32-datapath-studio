@@ -31,6 +31,28 @@
 </header>
 
 <main class="layout">
+  <section class="panel judge-panel" aria-labelledby="judgeHeading">
+    <div class="judge-copy">
+      <h2 id="judgeHeading">Can one click prove the machine instead of narrating it?</h2>
+      <p>Branch prediction claims are hard to trust when CPI, ISA correctness, and cache evidence sit in separate panels.</p>
+    </div>
+    <div class="judge-actions">
+      <button id="judgeDemoBtn" class="btn primary" type="button">Run 30s Judge Demo</button>
+    </div>
+    <div id="judgeProof" class="judge-proof" aria-live="polite">
+      <div class="judge-proof-head">
+        <strong>Live proof verdict</strong>
+        <span id="judgeVerdict" class="judge-status">Ready</span>
+      </div>
+      <div class="judge-proof-grid">
+        <div class="judge-metric"><span>GShare vs static</span><strong id="judgeCpi">Run the demo</strong></div>
+        <div class="judge-metric"><span>ISA exact match</span><strong id="judgeIsa">Engine idle</strong></div>
+        <div class="judge-metric"><span>Cache trace</span><strong id="judgeCache">No trace yet</strong></div>
+      </div>
+      <p id="judgeDetail" class="judge-detail">One click loads Predictor playground, runs the real branch tournament, verifies architectural state exactly, traces memory traffic, and leaves the live pipeline at its final CPI.</p>
+    </div>
+  </section>
+
   <section class="panel editor-panel" aria-labelledby="editorHeading">
     <div class="panel-head">
       <h2 id="editorHeading">Assembly source</h2>

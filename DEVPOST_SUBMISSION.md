@@ -19,8 +19,8 @@ Step an RV32I program through a five stage pipeline, make hazards and branch pre
 
 ## 60 second judge demo script
 
-1. Open the live demo. The **ALU and immediates** preset loads and assembles automatically. Point to the **Assemble**, **Reset**, **Run all**, **Step cycle**, **Play** and **Pause** controls, then press **Step cycle** twice so the IF, ID, EX, MEM and WB lanes and the cycle timeline start moving.
-2. Click **Run all**. The stat cards show cycle count, retired instructions, CPI, stalls, flushes and PC. The verification badge reports whether the pipeline agrees with the independent functional reference. Click **Compare states** in the Functional reference panel for the explicit MATCH result.
+1. Open the live demo. Click **Run 30s Judge Demo** in the proof strip above the fold. It loads **Predictor playground**, runs the real GShare versus static branch tournament, verifies the live pipeline exactly against the reference ISA, replays a cache trace, and fills the live verdict card with CPI and exact-match evidence while the machine finishes at its final CPI.
+2. The **ALU and immediates** preset loads and assembles automatically on first paint. Point to the **Assemble**, **Reset**, **Run all**, **Step cycle**, **Play** and **Pause** controls, then press **Step cycle** twice so the IF, ID, EX, MEM and WB lanes and the cycle timeline start moving. Click **Run all**. The stat cards show cycle count, retired instructions, CPI, stalls, flushes and PC. The verification badge reports whether the pipeline agrees with the independent functional reference. Click **Compare states** in the Functional reference panel for the explicit MATCH result.
 3. In Machine code, click a row in the program table, then open **Bit fields**. The selected word breaks into funct7, rs2, rs1, funct3, rd and opcode with control signals beside it. Toggle **ABI names** in the register file to switch between ABI and x register names.
 4. Choose the **Load use hazard** preset. Run it once with **Forwarding** checked, then uncheck forwarding and run it again. The stall count, cycle count and timeline bubbles show the cost of the dependent load. Choose **Branch loop** or **Fibonacci** and switch **Branch prediction** between not taken, taken, bimodal 2-bit and gshare.
 5. Choose **Predictor playground**. The predictor tournament table already compares static not-taken, bimodal and GShare with branches, mispredicts, accuracy, redirects, flush cost, cycles, CPI and speedup. Scroll to branch sites and predictor state for per-branch evidence and the live global history bits.
@@ -75,6 +75,7 @@ The tests load the shipped page into a local DOM adapter (`scripts/dom-harness.c
 - Taken prediction reduces flushes on the Fibonacci loop from 18 to 2 while the same 55 instructions retire.
 - Switching forwarding off never lowers the stall count or the cycle count on any of the eight presets.
 - The page has no runtime dependencies, loads nothing from other sites and blocks script connections to the network.
+- The 1-click **Run 30s Judge Demo** is a real end-to-end proof rather than a scripted overlay: it exercises the shipped assembler, five stage pipeline, predictor tournament, differential reference check, cache model and live CPI renderer in one action.
 
 ## What we learned
 
