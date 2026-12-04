@@ -218,7 +218,10 @@ test('index.html loads only local scripts and links the local stylesheet', () =>
   const srcs = [...html.matchAll(/<script[^>]+src="([^"]+)"/g)].map(m => m[1]);
   assert.deepEqual(srcs, ['src/rv32.js', 'src/microarch.js', 'app.js']);
   assert.match(html, /<link[^>]+href="style\.css"/);
-  assert.ok(!/https?:\/\//.test(html), 'no external URLs');
+  // The social preview image is named by its first-party absolute URL because link
+  // crawlers need one; the page itself never requests it. Anything else stays banned.
+  const withoutPreview = html.replaceAll('https://aariv.xyz/rv32-datapath-studio/docs/og-preview.png', '');
+  assert.ok(!/https?:\/\//.test(withoutPreview), 'no external URLs');
 });
 
 test('bare node test discovery sees only real test suites in the test directory', () => {

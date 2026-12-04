@@ -53,7 +53,7 @@ npm test
 
 which expands to `node --test --test-reporter=spec test/*.test.js static-integrity.test.mjs`.
 
-**361 tests, 361 passed, 0 failed, 0 skipped.**
+**363 tests, 363 passed, 0 failed, 0 skipped.**
 
 | Check | Coverage |
 | --- | --- |
@@ -70,6 +70,7 @@ which expands to `node --test --test-reporter=spec test/*.test.js static-integri
 | Accessibility and security | 15 tests |
 | Development server regressions | 9 tests |
 | Static integrity regression | 1 test |
+| Social preview card | 2 tests |
 | RV32I base instruction round trips | 40 |
 | Presets checked across four configurations | 32 preset and configuration pairs |
 | Generated ALU, immediate, shift and branch programs | 10 ops, 6 ops, 12 shift cases, 24 branch cases, each across 4 configurations |

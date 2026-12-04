@@ -88,7 +88,7 @@ Byte addressed, little endian, 64 KiB. Signed and unsigned byte and halfword loa
 
 [![CI](https://github.com/draarivpatel-ui/rv32-datapath-studio/actions/workflows/ci.yml/badge.svg)](https://github.com/draarivpatel-ui/rv32-datapath-studio/actions/workflows/ci.yml)
 
-- 361 tests, 361 passed, 0 failed.
+- 363 tests, 363 passed, 0 failed.
 - 29 assembler, decoder, ALU and memory tests.
 - 47 functional and pipeline differential tests. Every one of the eight presets, all ten ALU operations, all six immediate operations, twelve shift cases, nested loops, load store chains and all six branch conditions are compared across pipeline configurations.
 - 41 predictor tests: saturating counter transitions, bimodal indexing and aliasing, GShare history shifts and mispredict repair, static mode parity, architectural equivalence under dynamic predictors and tournament metrics.
@@ -96,7 +96,7 @@ Byte addressed, little endian, 64 KiB. Signed and unsigned byte and halfword loa
 - 36 audit tests: SHA-256 vectors checked against Node crypto, hex image format, trace JSON schema and checksums, bundle determinism and bookmark round trips.
 - 27 workbench tests: battery coverage, panel rendering, control wiring, downloads, bookmarking and hash restore through the local DOM adapter.
 - 21 adversarial tests, 20 correctness invariants and export tests, 47 hardening tests, 35 DOM interaction tests and 15 accessibility and security tests.
-- 9 development-server regressions covering loopback binding, browser assets, traversal, disallowed files and symlinks, plus 1 static-integrity regression.
+- 9 development-server regressions covering loopback binding, browser assets, traversal, disallowed files and symlinks, plus 1 static-integrity regression and 2 social preview card tests.
 
 A headless Chromium audit (`scripts/browser-audit.mjs`) additionally exercises the real page at 1440x900 and 390x844: predictor selection, cache configuration, stepping, running, all exports, bookmark restore and the self tests. 38 checks, all passing: zero console errors, zero uncaught page errors, zero external network requests and zero horizontal overflow.
 
