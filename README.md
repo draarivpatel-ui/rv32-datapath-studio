@@ -4,6 +4,8 @@ An interactive RV32I workstation: a two pass assembler, a machine code decoder, 
 
 **Live demo:** [https://aariv.xyz/rv32-datapath-studio/](https://aariv.xyz/rv32-datapath-studio/)
 
+**Devpost submission:** [DEVPOST_SUBMISSION.md](DEVPOST_SUBMISSION.md)
+
 ## Quick start
 
 Open `index.html` in a browser, or serve the directory:

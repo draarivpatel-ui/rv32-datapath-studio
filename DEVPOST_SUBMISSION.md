@@ -2,9 +2,9 @@
 
 Submission copy for the Devpost form. Every count on this page was recomputed from the repository source at the commit that added this file, and the last section shows how to reproduce each one.
 
-## Tagline
+## Elevator pitch
 
-Step an RV32I program through a five stage pipeline and check every run against an independent reference.
+Step an RV32I program through a five stage pipeline, make hazards and branch prediction visible, and check every run against an independent reference.
 
 ## Links
 
@@ -16,6 +16,16 @@ Step an RV32I program through a five stage pipeline and check every run against 
 - JavaScript, HTML and CSS, with no frameworks and no runtime dependencies
 - Node.js, for the test suite (`node --test`), the local static server and the demo recorder
 - GitHub Actions, which runs the full suite on every push
+
+## 60 second judge demo script
+
+1. Open the live demo. The **ALU and immediates** preset loads and assembles automatically. Point to the **Assemble**, **Reset**, **Run all**, **Step cycle**, **Play** and **Pause** controls, then press **Step cycle** twice so the IF, ID, EX, MEM and WB lanes and the cycle timeline start moving.
+2. Click **Run all**. The stat cards show cycle count, retired instructions, CPI, stalls, flushes and PC. The verification badge reports whether the pipeline agrees with the independent functional reference. Click **Compare states** in the Functional reference panel for the explicit MATCH result.
+3. In Machine code, click a row in the program table, then open **Bit fields**. The selected word breaks into funct7, rs2, rs1, funct3, rd and opcode with control signals beside it. Toggle **ABI names** in the register file to switch between ABI and x register names.
+4. Choose the **Load use hazard** preset. Run it once with **Forwarding** checked, then uncheck forwarding and run it again. The stall count, cycle count and timeline bubbles show the cost of the dependent load. Choose **Branch loop** or **Fibonacci** and switch **Branch prediction** between not taken, taken, bimodal 2-bit and gshare.
+5. Choose **Predictor playground**. The predictor tournament table already compares static not-taken, bimodal and GShare with branches, mispredicts, accuracy, redirects, flush cost, cycles, CPI and speedup. Scroll to branch sites and predictor state for per-branch evidence and the live global history bits.
+6. In **L1 data cache**, choose direct mapped, 2 way LRU or 4 way LRU, then adjust size and line geometry. Choose the **Load and store** preset and click **Run all** to show hit rate, AMAT, extra cycles, compulsory, conflict and capacity misses, the direct versus 2 way comparison, recent accesses and line state.
+7. Finish in **Exports and self tests**. Click **Audit bundle** for the four deterministic files, **Bookmark URL** for the state restoring link, and **Run self-tests** for the in page 60 check battery. Open **Help** to show the keyboard shortcuts and judge oriented guide.
 
 ## Inspiration
 

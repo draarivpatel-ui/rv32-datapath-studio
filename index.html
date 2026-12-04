@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>RV32 Datapath Studio</title>
-<meta name="description" content="Interactive RV32I assembler, five stage pipeline simulator and datapath inspector.">
+<meta name="description" content="Interactive RV32I assembler, five stage pipeline simulator, branch predictor tournament, L1 cache workbench and deterministic audit exporter.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="RV32 Datapath Studio">
 <meta property="og:title" content="RV32 Datapath Studio">
-<meta property="og:description" content="Assemble RV32I, step through a five stage pipeline cycle by cycle, and check every run against an independent single cycle reference. Runs in the browser with zero dependencies.">
+<meta property="og:description" content="Assemble RV32I, visualize five stage pipeline timing, compare branch predictors, inspect cache behavior and export deterministic audit evidence in the browser.">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="RV32 Datapath Studio">
-<meta name="twitter:description" content="Assemble RV32I, step through a five stage pipeline cycle by cycle, and check every run against an independent single cycle reference. Runs in the browser with zero dependencies.">
+<meta name="twitter:description" content="Assemble RV32I, visualize five stage pipeline timing, compare branch predictors, inspect cache behavior and export deterministic audit evidence in the browser.">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -184,6 +184,7 @@
           <option value="off">off</option>
           <option value="1">direct mapped</option>
           <option value="2">2 way LRU</option>
+          <option value="4">4 way LRU</option>
         </select>
       </label>
       <label class="select-label" for="cacheSizeSel">Size
