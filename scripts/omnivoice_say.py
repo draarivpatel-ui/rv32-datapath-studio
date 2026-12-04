@@ -17,12 +17,13 @@ once per invocation, so keep the whole job in one file.
 import json
 import sys
 import time
+import os
 from pathlib import Path
 
 import numpy as np
 import soundfile as sf
 
-REF = Path.home() / "Hub/personal/DDC Portfolio - Aariv Patel/Club Materials/Video/voice-ref.wav"
+REF = Path(os.environ.get("OMNIVOICE_REF", "voice-ref.wav")).expanduser()
 REF_TEXT = REF.with_name("voice-ref.txt").read_text().strip()
 MODEL = "mlx-community/OmniVoice-bf16"
 
