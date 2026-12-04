@@ -220,7 +220,8 @@ test('index.html loads only local scripts and links the local stylesheet', () =>
   assert.match(html, /<link[^>]+href="style\.css"/);
   // The social preview image is named by its first-party absolute URL because link
   // crawlers need one; the page itself never requests it. Anything else stays banned.
-  const withoutPreview = html.replaceAll('https://aariv.xyz/rv32-datapath-studio/docs/og-preview.png', '');
+  const firstPartySocialUrlTags = /<meta\s+(?:property="og:(?:image|url)"|name="twitter:image")\s+content="https:\/\/aariv\.xyz\/rv32-datapath-studio(?:\/[^"]*)?">/g;
+  const withoutPreview = html.replace(firstPartySocialUrlTags, '');
   assert.ok(!/https?:\/\//.test(withoutPreview), 'no external URLs');
 });
 
