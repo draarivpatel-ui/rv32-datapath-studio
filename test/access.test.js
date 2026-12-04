@@ -23,6 +23,7 @@ test('index.html ships a restrictive content security policy', () => {
   assert.match(csp, /object-src 'none'/);
   assert.match(csp, /connect-src 'none'/);
   assert.match(csp, /base-uri 'none'/);
+  assert.ok(!/frame-ancestors/i.test(csp), 'frame-ancestors is ignored inside a meta CSP');
 });
 
 test('the app runs fully offline with no fetch or external asset', () => {
@@ -30,6 +31,14 @@ test('the app runs fully offline with no fetch or external asset', () => {
   assert.deepEqual(h.errors, []);
   const html = fs.readFileSync(path.join(repo, 'index.html'), 'utf8');
   assert.ok(!/src="https?:|href="https?:|url\(|@import|@font-face/.test(html));
+  const icon = html.match(/<link\b[^>]*rel=["']icon["'][^>]*>/i);
+  assert.ok(icon, 'explicit favicon missing');
+  const href = icon[0].match(/href=["']([^"']+)["']/i);
+  assert.ok(href, 'favicon href missing');
+  const embedded = href[1].match(/^data:image\/svg\+xml;base64,([A-Za-z0-9+/=]+)$/);
+  assert.ok(embedded, 'favicon must be embedded as a data URL so no favicon request can 404');
+  assert.ok(Buffer.from(embedded[1], 'base64').toString('utf8').includes('<svg'),
+    'svg favicon data decodes to svg markup');
   const css = fs.readFileSync(path.join(repo, 'style.css'), 'utf8');
   assert.ok(!/@import|url\(/.test(css));
 });
@@ -92,12 +101,25 @@ test('the hidden attribute beats display flex on the help dialog backdrop', () =
  * ------------------------------------------------------------------ */
 test('interactive elements get a visible focus indicator rule', () => {
   const css = fs.readFileSync(path.join(repo, 'style.css'), 'utf8');
+  const html = fs.readFileSync(path.join(repo, 'index.html'), 'utf8');
   assert.match(css, /:focus-visible\s*\{[^}]*outline:\s*2px solid var\(--accent\)/);
   assert.match(css, /@media\s+print\b[\s\S]*\.top-actions[\s\S]*display:\s*none/, 'print CSS must hide interactive header controls');
   assert.match(css, /\.check\s*\{[^}]*min-height:\s*28px/, 'checkbox labels must be WCAG-sized click targets');
   assert.match(css, /@media\s+print\b[\s\S]*overflow-x:\s*auto/, 'print tables must not widen the page');
   assert.match(css, /@media\s+print\b[\s\S]*:root\[data-theme="dark"\]/, 'print tokens must override the active theme');
   assert.match(css, /@media\s+print\b[\s\S]*textarea#asmSource\s*\{[^}]*font:\s*10px\/1\.3/, 'printed source must fit the preset program');
+  assert.match(html, /<button\b(?=[^>]*id=["']judgeDemoBtn["'])(?=[^>]*type=["']button["'])[^>]*>/,
+    'the 30s judge demo button stays type=button outside any form submission path');
+  assert.match(html, /<div\b(?=[^>]*id=["']judgeProof["'])(?=[^>]*aria-live=["']polite["'])[^>]*>/,
+    'the judge proof card stays aria-live polite');
+  assert.match(css, /@media\s*\(max-width:\s*1100px\)\s*\{[\s\S]*?\.layout\s*\{\s*grid-template-columns:\s*1fr/,
+    'mobile layout collapses to one grid track');
+  assert.match(css, /\.panel\s*\{[\s\S]*?min-width:\s*0/,
+    'panels can shrink inside narrow mobile tracks');
+  assert.match(css, /\.timeline-wrap, \.table-scroll, \.trace-scroll \{ overflow-x:\s*auto; \}/,
+    'wide pipeline tables stay inside horizontal scroll containers');
+  assert.match(css, /textarea#asmSource\s*\{[\s\S]*?width:\s*100%/,
+    'the source editor is constrained to its mobile panel');
 });
 
 test('tabs expose aria-controls wiring to their panels', () => {
