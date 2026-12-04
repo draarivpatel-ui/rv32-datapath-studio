@@ -82,7 +82,9 @@ Byte addressed, little endian, 64 KiB. Signed and unsigned byte and halfword loa
 
 ## Verification
 
-Verified on MSI with Node v26.13.1 and `npm test`:
+`npm test` passes on macOS with Node v26.8.1, using the system default temporary folder. The same suite runs on a Linux runner with Node 22 on every push to `main`.
+
+[![CI](https://github.com/draarivpatel-ui/rv32-datapath-studio/actions/workflows/ci.yml/badge.svg)](https://github.com/draarivpatel-ui/rv32-datapath-studio/actions/workflows/ci.yml)
 
 - 361 tests, 361 passed, 0 failed.
 - 29 assembler, decoder, ALU and memory tests.
@@ -91,7 +93,7 @@ Verified on MSI with Node v26.13.1 and `npm test`:
 - 33 cache tests: geometry validation, hit and miss accounting, 3C classification, LRU eviction, line spanning accesses, program tracing and engine instrumentation.
 - 36 audit tests: SHA-256 vectors checked against Node crypto, hex image format, trace JSON schema and checksums, bundle determinism and bookmark round trips.
 - 27 workbench tests: battery coverage, panel rendering, control wiring, downloads, bookmarking and hash restore through the local DOM adapter.
-- 21 adversarial tests, 18 correctness invariants and export tests, 47 hardening tests, 35 DOM interaction tests and 15 accessibility and security tests.
+- 21 adversarial tests, 20 correctness invariants and export tests, 47 hardening tests, 35 DOM interaction tests and 15 accessibility and security tests.
 - 9 development-server regressions covering loopback binding, browser assets, traversal, disallowed files and symlinks, plus 1 static-integrity regression.
 
 A headless Chromium audit (`scripts/browser-audit.mjs`) additionally exercises the real page at 1440x900 and 390x844: predictor selection, cache configuration, stepping, running, all exports, bookmark restore and the self tests. 38 checks, all passing: zero console errors, zero uncaught page errors, zero external network requests and zero horizontal overflow.
@@ -118,6 +120,7 @@ The differential check also runs in the browser on every assembly and is display
 | `test/ui.test.js` | DOM interaction tests |
 | `scripts/browser-audit.mjs` | Headless Chromium audit for both viewports |
 | `DEVPOST_UPGRADE.md` | Build and verification narrative |
+| `DEVPOST_SUBMISSION.md` | Devpost submission copy with reproducible numbers |
 
 ## License
 

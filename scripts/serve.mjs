@@ -2,6 +2,7 @@
 // Node stdlib only. Usage: node scripts/serve.mjs [port]
 
 import { createServer } from 'node:http';
+import { realpathSync } from 'node:fs';
 import { readFile, realpath } from 'node:fs/promises';
 import { join, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -56,7 +57,11 @@ export function createStaticServer(listenPort = port) {
   });
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+// Real paths are compared so that a symlinked component, such as macOS
+// /var -> /private/var, does not make a direct start look like an import.
+const realPath = (file) => { try { return realpathSync(file); } catch { return null; } };
+const entry = process.argv[1] && realPath(process.argv[1]);
+if (entry && entry === realPath(fileURLToPath(import.meta.url))) {
   const { port: p } = await createStaticServer(port);
   console.log(`RV32 Datapath Studio on http://127.0.0.1:${p}/`);
 }
